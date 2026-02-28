@@ -26,4 +26,8 @@
 /// 停止播放语音
 - (void)stopPlayingVoice;
 
++ (NSString *)getCorrectedPath:(NSString *)localPath;
+
++ (RCMessage *)converetMsgModelToMsg:(RCMessageModel *)msgModel;
+
 @end

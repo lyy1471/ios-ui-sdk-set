@@ -76,6 +76,9 @@ typedef NS_ENUM(NSUInteger, RCConversationModelType) {
  */
 @property (nonatomic, assign) BOOL isTop;
 
+///是否在线
+@property (nonatomic, assign) BOOL isOnline;
+
 /*!
 当前会话是否是免打扰状态
 */

@@ -192,8 +192,10 @@
                    targetId:(NSString *)targetId
            conversationType:(RCConversationType)conversationType
                isAllMessage:(BOOL)isAllMessage {
+    
     if (messageContent.destructDuration > 0) {
-        return NSLocalizedStringFromTable(@"BurnAfterRead", @"RongCloudKit", nil);
+//        return NSLocalizedStringFromTable(@"BurnAfterRead", @"RongCloudKit", nil);
+        return RCLocalizedString(@"BurnAfterRead");
     }
     if ([messageContent isMemberOfClass:RCDiscussionNotificationMessage.class]) {
         RCDiscussionNotificationMessage *notification = (RCDiscussionNotificationMessage *)messageContent;
@@ -216,15 +218,43 @@
     } else if ([messageContent isMemberOfClass:[RCPublicServiceRichContentMessage class]]) {
         RCPublicServiceRichContentMessage *notification = (RCPublicServiceRichContentMessage *)messageContent;
         return notification.richContent.title;
+    } else if ([self isCommonMessage:messageContent]) {
+        if ([messageContent respondsToSelector:@selector(conversationDigest)]) {
+            NSString *key = [messageContent performSelector:@selector(conversationDigest)];
+            if ([messageContent isMemberOfClass:[RCFileMessage class]]) {
+                RCFileMessage* fileMsg = (RCFileMessage *)messageContent;
+                return [NSString stringWithFormat:@"%@ %@", RCLocalizedString(key), fileMsg.name.length == 0 ? @"" : fileMsg.name];
+            } else {
+                return RCLocalizedString(key);
+            }
+        }
+        return @"";
     } else if ([messageContent respondsToSelector:@selector(conversationDigest)]) {
         NSString *formatedMsg = [messageContent performSelector:@selector(conversationDigest)];
         //父类conversationDigest return objName
+        //MARK: 融云修改,通知消息
+        if ([messageContent isKindOfClass:RCInformationNotificationMessage.class]) {
+            //如果是通知消息
+            TipExtra *extra = [TipExtra yy_modelWithJSON:messageContent.extra];
+            if (extra != nil && extra.textColor > 0) {
+                NSString *_text = formatedMsg;
+                for (TipExtraItem *item in extra.args) {
+                    NSRange range = [_text rangeOfString:@"%s"];
+                    if (range.location != NSNotFound) {
+                        _text = [_text stringByReplacingCharactersInRange:range withString:item.message];
+                    }
+                }
+                formatedMsg = _text;
+            }
+        }
+        
         if ([formatedMsg isEqualToString:[[messageContent class] getObjectName]]) {
             formatedMsg = [RCKitUtility localizedDescription:messageContent];
         }
         if ([formatedMsg isEqualToString:[[messageContent class] getObjectName]]) {
             formatedMsg = @"";
         }
+        
         //当会话最后一条消息是文本且长度超过1W时，滑动会话列表卡顿,所以这里做截取
         if (!isAllMessage && formatedMsg.length > 500) {
             formatedMsg = [formatedMsg substringToIndex:500];
@@ -235,7 +265,90 @@
         return formatedMsg;
     } else {
         return [RCKitUtility localizedDescription:messageContent];
+    }  
+//    if (messageContent.destructDuration > 0) {
+//        return NSLocalizedStringFromTable(@"BurnAfterRead", @"RongCloudKit", nil);
+//    }
+//    if ([messageContent isMemberOfClass:RCDiscussionNotificationMessage.class]) {
+//        RCDiscussionNotificationMessage *notification = (RCDiscussionNotificationMessage *)messageContent;
+//        return [RCKitUtility __formatDiscussionNotificationMessageContent:notification];
+//    } else if ([messageContent isMemberOfClass:RCGroupNotificationMessage.class]) {
+//        RCGroupNotificationMessage *notification = (RCGroupNotificationMessage *)messageContent;
+//        return [RCKitUtility __formatGroupNotificationMessageContent:notification];
+//    } else if ([messageContent isMemberOfClass:RCRecallNotificationMessage.class]) {
+//        RCRecallNotificationMessage *notification = (RCRecallNotificationMessage *)messageContent;
+//        return [RCKitUtility __formatRCRecallNotificationMessageContent:notification
+//                                                               targetId:targetId
+//                                                       conversationType:conversationType];
+//    } else if ([messageContent isMemberOfClass:[RCContactNotificationMessage class]]) {
+//        RCContactNotificationMessage *notification = (RCContactNotificationMessage *)messageContent;
+//        return [RCKitUtility __formatContactNotificationMessageContent:notification];
+//    } else if ([messageContent isMemberOfClass:[RCPublicServiceMultiRichContentMessage class]]) {
+//        RCPublicServiceMultiRichContentMessage *notification = (RCPublicServiceMultiRichContentMessage *)messageContent;
+//        RCRichContentItem *item = notification.richContents.firstObject;
+//        return item.title;
+//    } else if ([messageContent isMemberOfClass:[RCPublicServiceRichContentMessage class]]) {
+//        RCPublicServiceRichContentMessage *notification = (RCPublicServiceRichContentMessage *)messageContent;
+//        return notification.richContent.title;
+//    } else if ([messageContent respondsToSelector:@selector(conversationDigest)]) {
+//        NSString *formatedMsg = [messageContent performSelector:@selector(conversationDigest)];
+//        //父类conversationDigest return objName
+//        
+//        //MARK: 融云修改,通知消息
+//        if ([messageContent isKindOfClass:RCInformationNotificationMessage.class]) {
+//            //如果是通知消息
+//            TipExtra *extra = [TipExtra yy_modelWithJSON:messageContent.extra];
+//            if (extra != nil && extra.textColor > 0) {
+//                NSString *_text = formatedMsg;
+//                for (TipExtraItem *item in extra.args) {
+//                    NSRange range = [_text rangeOfString:@"%s"];
+//                    if (range.location != NSNotFound) {
+//                        _text = [_text stringByReplacingCharactersInRange:range withString:item.message];
+//                    }
+//                }
+//                formatedMsg = _text;
+//            }
+//        }
+//        
+//        if ([formatedMsg isEqualToString:[[messageContent class] getObjectName]]) {
+//            formatedMsg = [RCKitUtility localizedDescription:messageContent];
+//        }
+//        if ([formatedMsg isEqualToString:[[messageContent class] getObjectName]]) {
+//            formatedMsg = @"";
+//        }
+//        //当会话最后一条消息是文本且长度超过1W时，滑动会话列表卡顿,所以这里做截取
+//        if (!isAllMessage && formatedMsg.length > 500) {
+//            formatedMsg = [formatedMsg substringToIndex:500];
+//            formatedMsg = [formatedMsg stringByAppendingString:@"..."];
+//        }else if(formatedMsg.length == 0){
+//            formatedMsg = @"";
+//        }
+//        return formatedMsg;
+//    } else {
+//        return [RCKitUtility localizedDescription:messageContent];
+//    }
+}
+
++ (BOOL)isCommonMessage:(RCMessageContent *)messageContent {
+    if ([messageContent respondsToSelector:@selector(conversationDigest)]) {
+        Class location = NSClassFromString(@"RCLocationMessage");
+        Class start = NSClassFromString(@"RCRealTimeLocationEndMessage");
+        Class end = NSClassFromString(@"RCRealTimeLocationStartMessage");
+        BOOL isLocationMessage = [messageContent isMemberOfClass:location] ||
+        [messageContent isMemberOfClass:start] ||
+        [messageContent isMemberOfClass:end] ;
+       BOOL ret = [messageContent isMemberOfClass:[RCCombineMessage class]] ||
+            [messageContent isMemberOfClass:[RCFileMessage class]] ||
+            [messageContent isMemberOfClass:[RCGIFMessage class]] ||
+            [messageContent isMemberOfClass:[RCHQVoiceMessage class]] ||
+            [messageContent isMemberOfClass:[RCImageMessage class]] ||
+            [messageContent isMemberOfClass:[RCSightMessage class]] ||
+        [messageContent isMemberOfClass:[RCVoiceMessage class]] ||
+        [messageContent isMemberOfClass:[RCRichContentMessage class]] ||
+        [messageContent isMemberOfClass:[RCCombineV2Message class]]  ;
+        return ret || isLocationMessage;
     }
+    return NO;
 }
 
 + (NSString *)formatMessage:(RCMessageContent *)messageContent
@@ -425,9 +538,15 @@
 
 + (UIImage *)defaultConversationHeaderImage:(RCConversationModel *)model {
     if (model.conversationModelType == RC_CONVERSATION_MODEL_TYPE_NORMAL) {
+        if (model.conversationType == ConversationType_SYSTEM) {
+            return @"message_list_system".toImage; 
+        }
         if (model.conversationType == ConversationType_SYSTEM || model.conversationType == ConversationType_PRIVATE ||
             model.conversationType == ConversationType_CUSTOMERSERVICE) {
-            return RCResourceImage(@"default_portrait_msg");
+            //MARK: 融云修改 默认图标
+//            return [RCKitUtility imageNamed:@"default_portrait_teacher" ofBundle:@"RongCloud.bundle"];
+            return RCResourceImage(@"default_portrait_teacher");
+//            return RCResourceImage(@"default_portrait_msg");
         } else if (model.conversationType == ConversationType_GROUP) {
             return RCResourceImage(@"default_group_portrait");
         } else if (model.conversationType == ConversationType_DISCUSSION) {
@@ -444,6 +563,7 @@
             return RCResourceImage(@"default_collection_portrait");
         }
     } else if (model.conversationModelType == RC_CONVERSATION_MODEL_TYPE_PUBLIC_SERVICE) {
+        //MARK: 融云修改 系统图标
         return RCResourceImage(@"default_portrait");
     }
     return RCResourceImage(@"default_portrait");
@@ -551,9 +671,10 @@
     if (![RCIM sharedRCIM].embeddedWebViewPreferred && RC_IOS_SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(@"9.0")) {
         NSURL *targetUrl = [NSURL URLWithString:url];
         if (targetUrl) {
-            SFSafariViewController *safari = [[SFSafariViewController alloc] initWithURL:targetUrl];
-            safari.modalPresentationStyle = UIModalPresentationFullScreen;
-            [viewController presentViewController:safari animated:YES completion:nil];
+            [JumpVCTool toJumpAppPageWithUrl:url];
+//            SFSafariViewController *safari = [[SFSafariViewController alloc] initWithURL:targetUrl];
+//            safari.modalPresentationStyle = UIModalPresentationFullScreen;
+//            [viewController presentViewController:safari animated:YES completion:nil];
         } else {
             RCLogI(@"Push to web Page url is Invalid");
         }
@@ -1194,8 +1315,10 @@
             [NSString stringWithFormat:RCLocalizedString(@"OtherHasRecalled"),
                                        RCLocalizedString(@"AdminWithMessageRecalled")];
     }else if ([operator isEqualToString:currentUserId]) {
+        //自己发的
         return [NSString stringWithFormat:@"%@", RCLocalizedString(@"SelfHaveRecalled")];
     } else {
+        //别人发的
         RCUserInfo *userInfo = [[RCUserInfoCacheManager sharedManager] getUserInfo:operator];
         NSString *operatorName = userInfo.name;
         if (userInfo.alias.length > 0) {
@@ -1211,8 +1334,13 @@
         if (operatorName.length == 0) {
             operatorName= [[NSString alloc] initWithFormat:@"user<%@>", operator];
         }
-        return [NSString
-            stringWithFormat:RCLocalizedString(@"OtherHasRecalled"), operatorName];
+        //MARK: 融云修改，xxx撤回了一条消息
+        if (conversationType == ConversationType_GROUP) {
+            return [NSString
+                stringWithFormat:RCLocalizedString(@"OtherHasRecalled"), operatorName];
+        } else {
+            return @"对方撤回了一条消息";
+        }
     }
 }
 
@@ -1306,6 +1434,9 @@
 + (NSString *)getDisplayName:(RCUserInfo *)userInfo {
     if (userInfo.alias.length > 0) {
         return userInfo.alias;
+    }
+    if ((userInfo.name == nil || userInfo.name.length == 0) && [userInfo.userId containsString:@"teacher"]) {
+        return @"老师";
     }
     return userInfo.name;
 }

@@ -36,7 +36,9 @@
 
     UILabel *label = [UILabel new];
     [label setText:_title];
-    [label setTextColor:RCDYCOLOR(0xA0A5Ab, 0x9f9f9f)];
+//    [label setTextColor:RCDYCOLOR(0xA0A5Ab, 0x9f9f9f)];
+    [label setTextColor:UIColor.color_textWhite];
+//    [label setTextColor:HEXCOLOR(0x2c2c2c)];
     [label setFont:[[RCKitConfig defaultConfig].font fontOfAssistantLevel]];
     [label setTextAlignment:NSTextAlignmentCenter];
     [myView addSubview:label];
@@ -71,7 +73,7 @@
                                                                  views:NSDictionaryOfVariableBindings(label, myView)]];
     [self.contentView
         addConstraints:[NSLayoutConstraint
-                           constraintsWithVisualFormat:@"V:|[imageButton(60)]-5.5-[label(14)]"
+                           constraintsWithVisualFormat:@"V:|[imageButton(40)]-5.5-[label(14)]"
                                                options:kNilOptions
                                                metrics:nil
                                                  views:NSDictionaryOfVariableBindings(label, imageButton)]];

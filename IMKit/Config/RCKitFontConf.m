@@ -28,7 +28,8 @@
 }
 
 - (UIFont *)fontOfSecondLevel {
-    return [self fontOfSize:self.secondLevel];
+    return [UIFont systemFontOfSize:self.secondLevel weight:UIFontWeightMedium];
+//    return [self fontOfSize:self.secondLevel];
 }
 
 - (UIFont *)fontOfThirdLevel {

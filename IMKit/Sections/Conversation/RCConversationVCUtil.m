@@ -425,7 +425,7 @@ NSInteger const RCMessageCellDisplayTimeHeightForHQVoice = 36;
         RCVoiceMessageCell *cell =
             (RCVoiceMessageCell *)[self.chatVC.conversationMessageCollectionView cellForItemAtIndexPath:indexPath];
         [cell stopPlayingVoice];
-    }else if([model.content isMemberOfClass:[RCHQVoiceMessage class]]) {
+    } else if([model.content isMemberOfClass:[RCHQVoiceMessage class]]) {
         RCHQVoiceMessageCell *cell = (RCHQVoiceMessageCell *)[self.chatVC.conversationMessageCollectionView cellForItemAtIndexPath:indexPath];
         [cell stopPlayingVoice];
     }

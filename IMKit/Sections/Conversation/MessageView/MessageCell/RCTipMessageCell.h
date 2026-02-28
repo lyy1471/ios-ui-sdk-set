@@ -8,6 +8,17 @@
 
 #import "RCMessageBaseCell.h"
 
+@interface TipExtraItem: NSObject
+@property (nonatomic, copy) NSString *message;
+@property (nonatomic, assign) NSInteger textSize;
+@property (nonatomic, assign) NSInteger textColor;
+@end
+@interface TipExtra : NSObject
+@property (nonatomic, assign) NSInteger textSize;
+@property (nonatomic, strong) NSArray<TipExtraItem*> *args;
+@property (nonatomic, assign) NSInteger textColor;
+@end
+
 /// 提示消息Cell
 @interface RCTipMessageCell : RCMessageBaseCell
 

@@ -8,12 +8,17 @@
 
 #import <Foundation/Foundation.h>
 #import <RongIMLibCore/RongIMLibCore.h>
+#import "MessageTypeQuestionConfirmModel.h"
 
 /*!
  消息Cell的数据模型类
  */
 @interface RCMessageModel : NSObject
 
+///问题订单大小，用于自定义视图
+@property (nonatomic, assign)CGSize questionSize;
+
+@property (nonatomic, strong) MessageTypeQuestionConfirmModel *modelQuestion;
 /*!
  是否显示时间
  */
@@ -152,4 +157,16 @@
  - Returns: 消息Cell的数据模型对象
  */
 - (instancetype)initWithMessage:(RCMessage *)rcMessage;
+
+
+//MARK: 语音转文字
+//是否展示文字
+@property (nonatomic, assign) BOOL showVoiceText;
+//正在加载
+@property (nonatomic, assign) BOOL loadingVoiceText;
+//转成的文字
+@property (nonatomic, copy) NSString *voiceText;
+//文字高度
+@property (nonatomic, assign) CGSize voiceTextSize;
+
 @end

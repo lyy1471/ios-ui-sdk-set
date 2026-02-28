@@ -1,6 +1,6 @@
 //extensionkit
-"hold_to_talk_title"="按住 说话";
-"release_to_send_title"="松开 结束";
+"hold_to_talk_title"="按住说话";
+"release_to_send_title"="松开结束";
 "slide_up_to_cancel_title"="手指上滑，取消发送";
 "release_to_cancel_title"="松开手指，取消发送";
 "message_too_short"="录音时间太短";
@@ -55,6 +55,7 @@
 "RC:GIFMsg"="[图片]";
 "RC:LBSMsg"="[位置]";
 "RC:VcMsg"="[语音]";
+"RC:HQVCMsg"="[语音]";
 "RC:ImgTextMsg"="[图文]";
 "RC:PSMultiImgTxtMsg"="[图文]";
 "RC:PSImgTxtMsg"="[图文]";
@@ -103,6 +104,7 @@
 "AdminWithMessageRecalled"="管理员";
 "OtherHasRecalled"="%@ 撤回了一条消息";
 "MessageHasRecalled"="撤回了一条消息";
+//"MessageHasRecalled"="对方撤回了一条消息";
 "SelfHaveRecalled"="你撤回了一条消息";
 "MessageRecallFailed"="撤回不成功，请检查网络连接";
 "Save"="保存";

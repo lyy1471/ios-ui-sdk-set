@@ -122,6 +122,13 @@
  */
 - (void)didTapNeedReceiptView:(RCMessageModel *)model;
 
+
+//MARK: 融云修改，新加的
+///收起文字
+- (void)didTapDisableVoiceText:(RCMessageModel *)model;
+///转换文字
+- (void)didTapChangeText:(RCMessageModel *)model;
+
 @end
 
 /*!

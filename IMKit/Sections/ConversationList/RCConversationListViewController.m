@@ -74,9 +74,11 @@
         self.extendedLayoutIncludesOpaqueBars = YES;
     }
     
-    self.conversationListTableView = [[RCBaseTableView alloc] initWithFrame:self.view.bounds style:UITableViewStyleGrouped];
+    CGRect frame = CGRectMake(0, NavigationH, SCREEN_WIDTH, self.view.pp_height - NavigationH);
+    self.conversationListTableView = [[RCBaseTableView alloc] initWithFrame:frame style:UITableViewStyleGrouped];
     self.conversationListTableView.autoresizingMask = UIViewAutoresizingFlexibleHeight;
-    self.conversationListTableView.backgroundColor = RCDYCOLOR(0xffffff, 0x000000);
+    self.conversationListTableView.backgroundColor = UIColor.color_background;
+//    self.conversationListTableView.backgroundColor = RCDYCOLOR(0xffffff, 0x000000);
     self.conversationListTableView.tableHeaderView = [[UIView alloc] initWithFrame:CGRectMake(1, 1, 0, CGFLOAT_MIN)];
     CGFloat leftOffset = 12 + [RCKitConfig defaultConfig].ui.globalConversationPortraitSize.width + 12;
     if ([self.conversationListTableView respondsToSelector:@selector(setSeparatorInset:)]) {
@@ -85,6 +87,8 @@
     if ([self.conversationListTableView respondsToSelector:@selector(setLayoutMargins:)]) {
         self.conversationListTableView.layoutMargins = UIEdgeInsetsMake(0, leftOffset, 0, 0);
     }
+    self.conversationListTableView.separatorColor = UIColor.color_background;
+//    self.conversationListTableView.separatorColor = HEXCOLOR(0xE9E9E9);
     self.conversationListTableView.dataSource = self;
     self.conversationListTableView.delegate = self;
     self.conversationListTableView.rcmj_footer = self.footer;
@@ -173,7 +177,9 @@
     if (model.conversationModelType == RC_CONVERSATION_MODEL_TYPE_CUSTOMIZATION) {
         return [self rcConversationListTableView:tableView heightForRowAtIndexPath:indexPath];
     } else {
-        return RCKitConfigCenter.ui.globalConversationPortraitSize.height + 24.f;
+//        return 90;
+        return RCKitConfigCenter.ui.globalConversationPortraitSize.height + 24.f + 4;
+//        return RCKitConfigCenter.ui.globalConversationPortraitSize.height + 24.f;
     }
 }
 
@@ -191,6 +197,9 @@
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    if (self.isShowNotificationTipView == YES) {
+        return 27;
+    }
     if (self.isShowNetworkIndicatorView && !self.networkIndicatorView.hidden) {
         return self.networkIndicatorView.bounds.size.height;
     } else {
@@ -207,7 +216,10 @@
 }
 
 - (BOOL)tableView:(UITableView *)tableView canEditRowAtIndexPath:(NSIndexPath *)indexPath {
-    return YES;
+//#if DEBUG
+//    return YES;
+//#endif
+    return NO;
 }
 
 - (void)tableView:(UITableView *)tableView
@@ -259,6 +271,10 @@
 - (void)deleteAndReloadConversationCell:(RCConversationModel *)model{
     [self didDeleteConversationCell:model];
     [self notifyUpdateUnreadMessageCount];
+    
+//    [[RCCoreClient sharedCoreClient] getMessage:model.lastestMessageId completion:^(RCMessage * _Nullable message) {
+//        [[RCCoreClient sharedCoreClient] deleteRemoteMessage:ConversationType_PRIVATE targetId:model.targetId messages:@[message] success:nil error:nil];
+//    }];
 
     if (self.isEnteredToCollectionViewController && self.dataSource.dataList.count == 0) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(),
@@ -286,7 +302,7 @@
     if (![RCKitUtility currentDeviceIsIPad]) {
         return;
     }
-    self.conversationListTableView.frame = self.view.bounds;
+//    self.conversationListTableView.frame = CGRectMake(0, NavigationH, SCREEN_WIDTH, self.view.pp_height - NavigationH);
     [self.conversationListTableView reloadData];
 }
 
@@ -338,6 +354,16 @@
 
 - (void)notifyUpdateUnreadMessageCountInDataSource {
     [self notifyUpdateUnreadMessageCount];
+}
+
+- (void)networkIndicatorViewClickAction {
+    //MARK: 连接状态点击事件
+    RCConnectionStatus status = [[RCCoreClient sharedCoreClient] getConnectionStatus];
+    if(status == ConnectionStatus_KICKED_OFFLINE_BY_OTHER_CLIENT) {
+        [CommonAlertView showWithTitle:@"连接断开" message:@"当前账号已在其他设备上登录，是否重连" leftStr:nil rightStr:@"重连" leftAction:nil rightAction:^{
+            [IMChatManager.shared connect];
+        } canDismiss:YES];
+    }
 }
 
 #pragma mark - update view
@@ -545,6 +571,11 @@
         _networkIndicatorView.backgroundColor = RCDYCOLOR(0xffdfdf, 0x7D2C2C);
         [_networkIndicatorView setFrame:CGRectMake(0, 0, self.view.bounds.size.width, 48)];
         _networkIndicatorView.hidden = YES;
+        WEAKSELF
+        [_networkIndicatorView addTapGestureWithAction:^{
+            //MARK: 连接状态点击事件
+            [weakSelf networkIndicatorViewClickAction];
+        }];
     }
     return _networkIndicatorView;
 }

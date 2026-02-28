@@ -105,7 +105,9 @@
         } else {
             range = [messageContent rangeOfString:[self formatMessageContent:model]];
         }
-        [attibuteText addAttribute:NSForegroundColorAttributeName value:HEXCOLOR(0xcc3333) range:range];
+        //MARK: 融云修改，红色字体
+        [attibuteText addAttribute:NSForegroundColorAttributeName value:HEXCOLOR(0xFA502F) range:range];
+//        [attibuteText addAttribute:NSForegroundColorAttributeName value:HEXCOLOR(0xcc3333) range:range];
     }
     self.messageContentLabel.attributedText = attibuteText;
     [self updateLayout];
@@ -217,7 +219,8 @@
         _messageContentLabel = [[UILabel alloc] init];
         _messageContentLabel.backgroundColor = [UIColor clearColor];
         _messageContentLabel.font = [[RCKitConfig defaultConfig].font fontOfFourthLevel];
-        _messageContentLabel.textColor = RCDYCOLOR(0xA0A5AB, 0x5D5D5D);
+//        _messageContentLabel.textColor = RCDYCOLOR(0xA0A5AB, 0x5D5D5D);
+        _messageContentLabel.textColor = UIColor.color_textSubWhite;
         _messageContentLabel.translatesAutoresizingMaskIntoConstraints = NO;
     }
     return _messageContentLabel;

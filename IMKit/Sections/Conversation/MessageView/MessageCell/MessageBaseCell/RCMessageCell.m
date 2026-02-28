@@ -204,11 +204,14 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
 - (void)showBubbleBackgroundView:(BOOL)show{
     self.showBubbleBackgroundView = show;
     self.bubbleBackgroundView.userInteractionEnabled = show;
+    self.bubbleBackgroundView.hidden = !show;
     if (show){
+        self.bubbleBackgroundView.image = [RCMessageCellTool getDefaultMessageCellBackgroundImage:self.model];
         [self.messageContentView sendSubviewToBack:self.bubbleBackgroundView];
     }else{
-        self.bubbleBackgroundView = nil;
+//        self.bubbleBackgroundView = nil;
     }
+    [self layoutIfNeeded];
 }
 
 #pragma mark - Private Methods
@@ -268,7 +271,9 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
                     strongSelf.receiptStatusLabel.frame = CGRectMake(0 , statusFrame.size.height - 12,statusFrame.size.width, 12);
                     if (strongSelf.model.conversationType == ConversationType_PRIVATE || strongSelf.model.conversationType == ConversationType_Encrypted) {
                         strongSelf.receiptView.frame = CGRectMake(0, statusFrame.size.height - 16, 16, 16);
-                        [strongSelf.receiptView setImage:RCResourceImage(@"message_read_status") forState:UIControlStateNormal];
+                        //MARK: 消息已读未读
+                        //MARK: 融云去掉打钩
+//                        [strongSelf.receiptView setImage:RCResourceImage(@"message_read_status") forState:UIControlStateNormal];
                     } else {
                         strongSelf.receiptView.frame = CGRectMake(0, statusFrame.size.height - 16, 14, 14);
                         [strongSelf.receiptView setImage:RCResourceImage(@"receipt") forState:UIControlStateNormal];
@@ -287,7 +292,9 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
                     strongSelf.receiptStatusLabel.frame = CGRectMake(0 , statusFrame.size.height - 12,statusFrame.size.width, 12);
                     if (strongSelf.model.conversationType == ConversationType_PRIVATE || strongSelf.model.conversationType == ConversationType_Encrypted) {
                         strongSelf.receiptView.frame = CGRectMake(StatusContentViewWidth - 16, statusFrame.size.height - 16, 16, 16);
-                        [strongSelf.receiptView setImage:RCResourceImage(@"message_read_status") forState:UIControlStateNormal];
+                        //MARK: 消息已读未读
+                        //MARK: 融云去掉打钩
+//                        [strongSelf.receiptView setImage:RCResourceImage(@"message_read_status") forState:UIControlStateNormal];
                     } else {
                         strongSelf.receiptView.frame = CGRectMake(StatusContentViewWidth - 14, statusFrame.size.height - 16, 14, 14);
                         [strongSelf.receiptView setImage:RCResourceImage(@"receipt") forState:UIControlStateNormal];
@@ -302,7 +309,13 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
                 }
             }
             if (strongSelf.showBubbleBackgroundView) {
-                strongSelf.bubbleBackgroundView.frame = strongSelf.messageContentView.bounds;
+                if (strongSelf.bubbleSize.height != 0 || strongSelf.bubbleSize.width != 0) {
+                    //MARK: 自定义气泡大小
+                    strongSelf.bubbleBackgroundView.frame = CGRectMake(strongSelf.messageContentView.bounds.origin.x, strongSelf.messageContentView.bounds.origin.y, strongSelf.bubbleSize.width, strongSelf.bubbleSize.height);
+//                    NSLog(@"======= bubbleSize2 = %@",NSStringFromCGSize(self.bubbleSize));
+                } else {
+                    strongSelf.bubbleBackgroundView.frame = strongSelf.messageContentView.bounds;
+                }
             }
         }
     }];
@@ -909,7 +922,8 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
 - (RCBaseButton *)receiptView {
     if (!_receiptView) {
         _receiptView = [[RCBaseButton alloc] init];
-        [_receiptView setImage:RCResourceImage(@"message_read_status") forState:UIControlStateNormal];
+        //MARK: 融云修改 - 已读未读
+//        [_receiptView setImage:RCResourceImage(@"message_read_status") forState:UIControlStateNormal];
         [_receiptView addTarget:self
                          action:@selector(enableShowReceiptView:)
                forControlEvents:UIControlEventTouchUpInside];
@@ -960,9 +974,10 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
         if (@available(iOS 13.0, *)) {
             _messageActivityIndicatorView =
                 [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
+            _messageActivityIndicatorView.color = UIColor.color_textWhite;
         } else {
             _messageActivityIndicatorView =
-                [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleGray];
+                [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleWhite];
         }
          _messageActivityIndicatorView.hidden = YES;
     }
@@ -996,6 +1011,7 @@ NSString *const KNotificationMessageBaseCellUpdateCanReceiptStatus =
         [_portraitImageView addGestureRecognizer:portraitLongPress];
 
         _portraitImageView.userInteractionEnabled = YES;
+        _portraitImageView.contentMode = UIViewContentModeScaleAspectFill;
     }
     return _portraitImageView;
 }

@@ -15,5 +15,7 @@
 @property (nonatomic, strong) id currentAsset;
 @property (nonatomic, copy) void (^sendPhotosBlock)(NSArray *photos, BOOL isFull);
 
+@property (nonatomic, assign) NSInteger maxCount;
+
 + (instancetype)imagePickerViewController;
 @end

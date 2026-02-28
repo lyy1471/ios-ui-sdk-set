@@ -160,7 +160,7 @@ CGFloat rcButtonSpacerHeight = 0;
 }
 
 // Button has been touched
-- (IBAction)customIOS7dialogButtonTouchUpInside:(id)sender {
+- (IBAction)customIOS7dialogButtonTouchUpInside:(UIControl *)sender {
     [self dismissWithClickedButtonIndex:(int)[sender tag]];
 }
 

@@ -74,6 +74,9 @@
 /// 默认值为YES。
 @property (nonatomic, assign) BOOL isShowNetworkIndicatorView;
 
+///是否展示通知弹窗，是的话，会话往下移
+@property (nonatomic, assign) BOOL isShowNotificationTipView;
+
 /// 当连接状态变化SDK自动重连时，是否在NavigationBar中显示连接中的提示。
 /// 默认是是NO。
 @property (nonatomic, assign) BOOL showConnectingStatusOnNavigatorBar;
@@ -213,5 +216,7 @@
 /// 该方法在非主线程回调，如果想在本方法中操作 UI，请手动切换到主线程。
 /// 当收到消息或删除会话时，会调用此回调，您可以在此回调中执行未读消息数相关的操作。
 - (void)notifyUpdateUnreadMessageCount;
+
+- (void)loadMore;
 
 @end

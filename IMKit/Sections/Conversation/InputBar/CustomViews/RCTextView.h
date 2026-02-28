@@ -18,7 +18,7 @@
 @end
 
 /// 文本输入框的View
-@interface RCTextView : UITextView
+@interface RCTextView : PHTextView
 
 /*!
  是否关闭菜单

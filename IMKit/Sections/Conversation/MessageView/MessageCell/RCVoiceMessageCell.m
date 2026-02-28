@@ -149,11 +149,13 @@ static long s_messageId = 0;
          self.voiceDurationLabel.textAlignment = NSTextAlignmentRight;
          self.playVoiceView.frame = CGRectMake(self.messageContentView.frame.size.width-12-Play_Voice_View_Width, (Voice_Height - Play_Voice_View_Width)/2, Play_Voice_View_Width, Play_Voice_View_Width);
         self.voiceDurationLabel.frame = CGRectMake(12, 0, CGRectGetMinX(self.playVoiceView.frame) - 20, Voice_Height);
-        [self.voiceDurationLabel setTextColor:RCDYCOLOR(0x111f2c, 0x040A0F)];
+        [self.voiceDurationLabel setTextColor:UIColor.color_textWhite];
+//        [self.voiceDurationLabel setTextColor:RCDYCOLOR(0x111f2c, 0x040A0F)];
         self.playVoiceView.image = RCResourceImage(@"to_voice_3");
     }else{
-        self.playVoiceView.image = RCResourceImage(@"from_voice_3");
-        [self.voiceDurationLabel setTextColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0x111f2c) darkColor:RCMASKCOLOR(0xffffff, 0.8)]];
+        self.playVoiceView.image = RCResourceImage(@"from_voice_3_dark");
+        [self.voiceDurationLabel setTextColor:UIColor.color_textWhite];
+//        [self.voiceDurationLabel setTextColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0x111f2c) darkColor:RCMASKCOLOR(0xffffff, 0.8)]];
          self.voiceDurationLabel.textAlignment = NSTextAlignmentLeft;
          self.playVoiceView.frame = CGRectMake(12, (Voice_Height - Play_Voice_View_Width)/2, Play_Voice_View_Width, Play_Voice_View_Width);
          self.voiceDurationLabel.frame = CGRectMake(CGRectGetMaxX(self.playVoiceView.frame) + 8, 0, audioBubbleWidth - (CGRectGetMaxX(self.playVoiceView.frame) + 8), Voice_Height);
@@ -330,7 +332,7 @@ static long s_messageId = 0;
     if (MessageDirection_SEND == self.model.messageDirection) {
         playingIndicatorIndex = [NSString stringWithFormat:@"to_voice_%d", (self.animationIndex % 4)];
     } else {
-        playingIndicatorIndex = [NSString stringWithFormat:@"from_voice_%d", (self.animationIndex % 4)];
+        playingIndicatorIndex = [NSString stringWithFormat:@"from_voice_%d_dark", (self.animationIndex % 4)];
     }
     DebugLog(@"playingIndicatorIndex > %@", playingIndicatorIndex);
     UIImage *image = RCResourceImage(playingIndicatorIndex);;
@@ -349,7 +351,7 @@ static long s_messageId = 0;
     if (MessageDirection_SEND == self.model.messageDirection) {
         self.playVoiceView.image = RCResourceImage(@"to_voice_3");
     } else {
-        self.playVoiceView.image = RCResourceImage(@"from_voice_3");
+        self.playVoiceView.image = RCResourceImage(@"from_voice_3_dark");
     }
 }
 
@@ -365,7 +367,7 @@ static long s_messageId = 0;
             if (MessageDirection_SEND == self.model.messageDirection) {
                 s_previousPlayVoiceImageView.image = RCResourceImage(@"to_voice_3");
             } else {
-                s_previousPlayVoiceImageView.image = RCResourceImage(@"from_voice_3");
+                s_previousPlayVoiceImageView.image = RCResourceImage(@"from_voice_3_dark");
             }
             s_previousPlayVoiceImageView = nil;
             s_previousMessageDirection = 0;

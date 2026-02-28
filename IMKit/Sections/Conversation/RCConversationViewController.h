@@ -195,6 +195,11 @@ typedef enum : NSUInteger {
 /// - Parameter tag             输入扩展功能(Item)的唯一标识
 - (void)pluginBoardView:(RCPluginBoardView *)pluginBoardView clickedItemWithTag:(NSInteger)tag;
 
+/*!
+ 点击表情tag的回调
+ */
+- (void)emojiViewDidTouched:(RCInputContainerView *)containerView;
+
 #pragma mark - 显示设置
 
 /// 收到的消息是否显示发送者的名字
@@ -452,7 +457,7 @@ typedef enum : NSUInteger {
 /// - Parameter model: 消息Cell的数据模型
 /// SDK在此长按事件中，会展示此方法返回的菜单。
 /// 您在重写此回调时，如果想保留SDK原有的功能，需要注意调用super。
-- (NSArray<UIMenuItem *> *)getLongTouchMessageCellMenuList:(RCMessageModel *)model;
+- (NSArray<GMenuItem *> *)getLongTouchMessageCellMenuList:(RCMessageModel *)model;
 
 /// 点击Cell中URL的回调
 /// - Parameter url:   点击的URL
@@ -589,5 +594,22 @@ typedef enum : NSUInteger {
 /// - Parameter completedBlock:   返回需要转发到的会话的列表。
 /// 开发者如果想更换转发消息的选择会话界面，可以重写此方法，弹出自定义的选择会话界面，选择结束之后，调用completedBlock传入选中的会话即可。
 - (void)forwardMessage:(NSInteger)index completed:(void (^)(NSArray<RCConversation *> *conversationList))completedBlock;
+
+#pragma mark - 新暴露接口
+
+- (BOOL)sendReferenceMessage:(NSString *)content;
+
+///点击背景重置底部状态事件
+- (void)tap4ResetDefaultBottomBarStatus:(UIGestureRecognizer *)gestureRecognizer;
+
+///多图选择发送事件
+- (void)imageDataDidSelect:(NSArray *)selectedImages fullImageRequired:(BOOL)full;
+
+
+- (void)updateForMessageSendError:(RCErrorCode)nErrorCode
+                          message:(RCMessage *)message
+             ifResendNotification:(bool)ifResendNotification;
+
+- (void)inputTextViewDidChange:(UITextView *)textView;
 
 @end

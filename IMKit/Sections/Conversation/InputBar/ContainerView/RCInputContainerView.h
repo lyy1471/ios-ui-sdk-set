@@ -14,6 +14,11 @@
 @protocol RCInputContainerViewDelegate;
 
 @interface RCInputContainerView : RCBaseView
+
+@property (nonatomic, assign, readonly) RCChatSessionInputBarControlStyle style;
+
+@property (nonatomic, assign, readonly) BOOL textViewBeginEditing;
+
 /// 语音与文本输入切换的按钮
 @property (strong, nonatomic) RCButton *switchButton;
 
@@ -29,7 +34,20 @@
 /// 扩展输入的按钮
 @property (nonatomic, strong) RCButton *additionalButton;
 
+/// 发送按键
+@property (nonatomic, strong) UIButton *sendButton;
+//@property (nonatomic, strong) RCButton *sendButton;
+
 @property (nonatomic, assign) KBottomBarStatus currentBottomBarStatus;
+
+///设置是否显示 请充值提示
+@property (nonatomic, assign) bool isShowLimitTipView;
+
+///显示限制发送后的点击回调
+@property (nonatomic, copy) void (^limitTipViewClickAction)(void);
+
+///设置限制输入时候的提示文本
+- (void)setupLimitTipText:(NSString *)tipText;
 
 /**
  输入框最大输入行数
@@ -50,6 +68,8 @@
 
 - (void)setBottomBarWithStatus:(KBottomBarStatus)bottomBarStatus;
 
+- (void)updateStyle:(RCChatSessionInputBarControlStyle)style ;
+
 @end
 
 @protocol RCInputContainerViewDelegate <NSObject>
@@ -67,4 +87,7 @@
 - (BOOL)inputTextView:(UITextView *)inputTextView shouldChangeTextInRange:(NSRange)range replacementText:(NSString *)text;
 
 - (void)inputTextViewDidChange:(UITextView *)textView;
+
+- (void)inputTextViewDid:(UITextView *)inputTextView;
+
 @end

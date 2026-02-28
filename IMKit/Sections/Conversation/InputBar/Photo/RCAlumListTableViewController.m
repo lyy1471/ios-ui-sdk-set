@@ -319,6 +319,9 @@ static NSString *const cellReuseIdentifier = @"cell";
     imagePickerVC.count = assetsGroup.count;
     imagePickerVC.currentAsset = assetsGroup.asset;
     imagePickerVC.title = assetsGroup.albumName;
+    if (self.maxCount != 0){
+        imagePickerVC.maxCount = self.maxCount;
+    }
     __weak typeof(self) weakself = self;
     [imagePickerVC setSendPhotosBlock:^(NSArray *photos, BOOL isFull) {
         NSMutableArray *selectedPhotos = [NSMutableArray array];

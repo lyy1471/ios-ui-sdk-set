@@ -171,9 +171,9 @@
     if (!_gifView) {
         CGRect viewFrame = self.view.bounds;
         CGFloat homeBarHeight = [self getSafeAreaExtraBottomHeight];
-        CGFloat NavBarHeight = [self getDeviceNavBarHeight];
+        CGFloat NavBarHeigh2 = [self getDeviceNavBarHeight];
         _gifView = [[RCGIFImageView alloc]
-            initWithFrame:CGRectMake(0, 0, viewFrame.size.width, viewFrame.size.height - NavBarHeight - homeBarHeight)];
+            initWithFrame:CGRectMake(0, 0, viewFrame.size.width, viewFrame.size.height - NavBarHeigh2 - homeBarHeight)];
         _gifView.userInteractionEnabled = YES;
         _gifView.contentMode = UIViewContentModeScaleAspectFit;
     }

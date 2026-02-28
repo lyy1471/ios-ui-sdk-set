@@ -1078,4 +1078,6 @@ FOUNDATION_EXPORT NSString *const RCKitDispatchConversationStatusChangeNotificat
 /// - Returns: SDK 版本号
 + (NSString *)getVersion;
 
+- (void)postLocalNotificationIfNeed:(RCMessage *)message;
+
 @end

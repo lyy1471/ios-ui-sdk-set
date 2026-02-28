@@ -63,6 +63,9 @@
 #import "RCLocationMessage+imkit.h"
 #import "RCSemanticContext.h"
 #import "RCIMThreadLock.h"
+#import "GMenuEffectsWindow.h"
+#import "RCTipMessageNtfCell.h"
+
 #define UNREAD_MESSAGE_MAX_COUNT 99
 #define COLLECTION_VIEW_REFRESH_CONTROL_HEIGHT 30
 
@@ -185,9 +188,9 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     [RCMessageSelectionUtility sharedManager].delegate = self;
 
 #if __IPHONE_OS_VERSION_MAX_ALLOWED > __IPHONE_10_3
-    if (@available(iOS 11.0, *)) {
-        self.additionalSafeAreaInsets = UIEdgeInsetsMake(-[self getSafeAreaExtraBottomHeight], 0, 0, 0);
-    }
+//    if (@available(iOS 11.0, *)) {
+//        self.additionalSafeAreaInsets = UIEdgeInsetsMake(-[self getSafeAreaExtraBottomHeight], 0, 0, 0);
+//    }
 #endif
     [[RCSystemSoundPlayer defaultPlayer] setIgnoreConversationType:self.conversationType targetId:self.targetId];
     [self updateDraftBeforeViewAppear];
@@ -210,6 +213,14 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     if (self.disableSystemEmoji) {
         [self disableSystemDefaultEmoji];
     }
+    
+    UIView *view = [[UIView alloc] initWithFrame:CGRectMake(0, 0, SCREEN_WIDTH, [self getSafeAreaExtraBottomHeight])];
+    view.backgroundColor = UIColor.color_conversation_bg;
+    [self.view addSubview:view];
+    [view mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.right.bottom.equalTo(self.view);
+        make.height.equalTo(@([self getSafeAreaExtraBottomHeight]));
+    }];
 }
 
 - (void)viewWillLayoutSubviews {
@@ -331,6 +342,9 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     [self registerClass:[RCTipMessageCell class] forMessageClass:[RCDiscussionNotificationMessage class]];
     [self registerClass:[RCTipMessageCell class] forMessageClass:[RCGroupNotificationMessage class]];
     [self registerClass:[RCTipMessageCell class] forMessageClass:[RCRecallNotificationMessage class]];
+    //TODO: 融云流式消息
+//    [self registerClass:[RCStreamMessageCell class] forMessageClass:[RCStreamMessage class]];
+    [self registerClass:[RCTipMessageNtfCell class] forMessageClass:[RCCommandNotificationMessage class]];
 
     [self registerClass:[RCCSPullLeaveMessageCell class] forMessageClass:[RCCSPullLeaveMessage class]];
 
@@ -387,7 +401,8 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     [self createChatSessionInputBarControl];
     [self createConversationMessageCollectionView];
     
-    self.view.backgroundColor = RCDYCOLOR(0xf5f6f9, 0x1c1c1c);
+    self.view.backgroundColor = HEXCOLOR(0xF1F1F1);
+//    self.view.backgroundColor = RCDYCOLOR(0xf5f6f9, 0x1c1c1c);
     [self.view addSubview:self.conversationMessageCollectionView];
 }
 
@@ -431,8 +446,11 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
         self.dataSource.customFlowLayout.sectionInset = UIEdgeInsetsMake(20, 0, 0, 0);
         self.conversationMessageCollectionView =
             [[RCBaseCollectionView alloc] initWithFrame:_conversationViewFrame collectionViewLayout:self.dataSource.customFlowLayout];
+//        [self.conversationMessageCollectionView
+//            setBackgroundColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0xf5f6f9)
+//                                                        darkColor:HEXCOLOR(0x111111)]];
         [self.conversationMessageCollectionView
-            setBackgroundColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0xf5f6f9)
+            setBackgroundColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0xF1F1F1)
                                                         darkColor:HEXCOLOR(0x111111)]];
         self.conversationMessageCollectionView.showsHorizontalScrollIndicator = NO;
         self.conversationMessageCollectionView.alwaysBounceVertical = YES;
@@ -473,6 +491,7 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
                                                                                  action:@selector(rightBarButtonItemClicked:)];
     }
     
+    //MARK: 融云修改 返回按键
     self.navigationItem.leftBarButtonItems = [self getLeftBackButton];
 }
 
@@ -1098,11 +1117,17 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     }
 
     if (!messageContent && RCKitConfigCenter.message.showUnkownMessage) {
-        CGSize _size = [self rcUnkownConversationCollectionView:collectionView
-                                                         layout:collectionViewLayout
-                                         sizeForItemAtIndexPath:indexPath];
-        _size.height += [self.util referenceExtraHeight:RCUnknownMessageCell.class messageModel:model];
-        model.cellSize = _size;
+        @try {
+            CGSize _size = [self rcUnkownConversationCollectionView:collectionView
+                                                             layout:collectionViewLayout
+                                             sizeForItemAtIndexPath:indexPath];
+            _size.height += [self.util referenceExtraHeight:RCUnknownMessageCell.class messageModel:model];
+            model.cellSize = _size;
+        } @catch (NSException *exception) {
+            NSLog(@"rcUnkownConversationCollectionView->exception %@ ",exception);
+        } @finally {
+            
+        }
     } else {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -1335,15 +1360,21 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     __weak typeof(self) ws = self;
     RCConversationType conversationType = self.conversationType;
     NSString *targetId = [self.targetId copy];
+    long long sendTime = [DateTool currentTimestamp];
     [[RCCoreClient sharedCoreClient] sendMediaMessage:conversationType
                                              targetId:targetId
                                               content:messageContent
                                           pushContent:pushContent
                                              pushData:@""
                                              attached:^(RCMessage * _Nullable message) {
+        
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:message.targetId messageUid:message.messageUId objectName:message.objectName conversationType:message.conversationType isSuccess:YES];
+         
         [[NSNotificationCenter defaultCenter] postNotificationName:@"RCKitSendingMessageNotification"
                                                             object:message
                                                           userInfo:nil];
+          
     }uploadPrepare:^(RCUploadMediaStatusListener *uploadListener) {
         [ws uploadMedia:uploadListener.currentMessage uploadListener:uploadListener];
     }
@@ -1559,6 +1590,11 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     }
 }
 
+///发送消息（仅限AI模式）
+- (void)inputTextViewDidSend:(UITextView *)inputTextView {
+    
+}
+
 - (void)inputTextViewDidChangeOnEndVoiceTransfer:(UITextView *)inputTextView {
     // 讯飞语音输入的文字结束时，也要发送“正在输入”消息
     [self p_sendTypingStatusIfNeedWithText:inputTextView.text];
@@ -1750,6 +1786,7 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     self.isTakeNewPhoto = YES;
     [self sendMessage:imageMessage pushContent:nil];
 }
+
 //视频完成录制
 - (void)sightDidFinishRecord:(NSString *)url thumbnail:(UIImage *)image duration:(NSUInteger)duration {
     RCSightMessage *sightMessage = [RCSightMessage messageWithLocalPath:url thumbnail:image duration:duration];
@@ -1828,9 +1865,80 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
 #pragma mark - RCMessagesLoadProtocol
 - (void)noMoreMessageToFetch {}
 
+
+#pragma mark - 语音转文字
+- (void)disbleChangeText:(id)sender {
+    [[GMenuController sharedMenuController] setMenuVisible:NO];
+//    [[GMenuEffectsWindow sharedWindow] removeFromSuperview];
+    [GMenuEffectsWindow sharedWindow].windowLevel = UIWindowLevelNormal - 1;
+    [GMenuEffectsWindow sharedWindow].hidden = YES;
+    self.chatSessionInputBarControl.inputTextView.disableActionMenu = NO;
+    RCMessageModel *model = self.currentSelectedModel;
+    model.showVoiceText = NO;
+    [self uploadModelHeight:model];
+}
+
+- (void)changeToText:(id)sender {
+    [[GMenuController sharedMenuController] setMenuVisible:NO];
+//    [[GMenuEffectsWindow sharedWindow] removeFromSuperview];
+    [GMenuEffectsWindow sharedWindow].windowLevel = UIWindowLevelNormal - 1;
+    [GMenuEffectsWindow sharedWindow].hidden = YES;
+    self.chatSessionInputBarControl.inputTextView.disableActionMenu = NO;
+    RCMessageModel *model = self.currentSelectedModel;
+    if ([model.content isMemberOfClass:[RCHQVoiceMessage class]]) { //[model.content isMemberOfClass:[RCVoiceMessage class]] ||
+        model.showVoiceText = YES;
+        model.loadingVoiceText = YES;
+        [model.receivedStatusInfo markAsListened];
+        [[RCCoreClient sharedCoreClient] setMessageReceivedStatus:model.messageId
+                                               receivedStatusInfo:model.receivedStatusInfo
+                                                       completion:nil];
+        RCHQVoiceMessage *voiceMessage = (RCHQVoiceMessage *)model.content;
+        if (voiceMessage.localPath.length <= 0) {
+            //没有下载的
+            RCMessage *msg = [RCHQVoiceMessageCell converetMsgModelToMsg:model];
+            [[RCHQVoiceMsgDownloadManager defaultManager] pushVoiceMsgs:@[ msg ] priority:YES];
+        } else {
+            //已经下载的
+            [self _changeToText:model];
+        }
+        [self uploadModelHeight:model];
+    }
+}
+
+- (void)_changeToText:(RCMessageModel *)model {
+    WEAKModel(model);
+    WEAKSELF
+    RCHQVoiceMessage *voiceMessage = (RCHQVoiceMessage *)model.content;
+    NSString *localPath = [RCHQVoiceMessageCell getCorrectedPath:voiceMessage.localPath];
+    if ([FileUtil isFileExists:localPath]) {
+        NSString *suffix = [FileUtil getFileSuffix:localPath];
+        [Recognizer.sharedInstance recognizeAudioPath:localPath voiceFormat:suffix completion:^(NSString * _Nullable result, NSError * _Nullable error) {
+            weakmodel.loadingVoiceText = NO;
+            if (error != nil) {
+                [ToastTool showError:@"识别失败"];
+                model.showVoiceText = NO;
+            } if (result == nil || [result isEqualToString:@""]) {
+                model.showVoiceText = NO;
+                [ToastTool showInfo:@"未识别到语音"];
+            } else {
+                weakmodel.voiceText = result;
+            }
+            [weakSelf uploadModelHeight:model];
+        }];
+    }
+}
+
+//MARK: 清除高度再刷新
+- (void)uploadModelHeight:(RCMessageModel *)model {
+    model.cellSize = CGSizeZero;
+    [self uploadTranslationByModel:model];
+}
+
 #pragma mark - 单条消息处理
 //复制消息内容
 - (void)onCopyMessage:(id)sender {
+    [[GMenuController sharedMenuController] setMenuVisible:NO];
+    [[GMenuEffectsWindow sharedWindow] removeFromSuperview];
     // self.msgInputBar.msgColumnTextView.disableActionMenu = NO;
     self.chatSessionInputBarControl.inputTextView.disableActionMenu = NO;
     UIPasteboard *pasteboard = [UIPasteboard generalPasteboard];
@@ -2105,8 +2213,9 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
         if(!self.displayConversationTypeArray) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 __strong typeof(__weakself) strongSelf = __weakself;
-                strongSelf.navigationItem.leftBarButtonItems = strongSelf.leftBarButtonItems;
-                strongSelf.leftBarButtonItems = nil;
+                //MARK: 融云修改 返回按键
+//                strongSelf.navigationItem.leftBarButtonItems = strongSelf.leftBarButtonItems;
+//                strongSelf.leftBarButtonItems = nil;
                 if (strongSelf.conversationType != ConversationType_Encrypted && strongSelf.rightBarButtonItems) {
                     strongSelf.navigationItem.rightBarButtonItems = strongSelf.rightBarButtonItems;
                     strongSelf.rightBarButtonItems = nil;
@@ -2317,62 +2426,84 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
     }
     CGRect rect = [self.view convertRect:view.frame fromView:view.superview];
 
-    UIMenuController *menu = [UIMenuController sharedMenuController];
+    GMenuController *menu = [GMenuController sharedMenuController]; 
     [menu setMenuItems:[self getLongTouchMessageCellMenuList:model]];
-    if (@available(iOS 13.0, *)) {
-        [menu showMenuFromView:self.view rect:rect];
-    } else {
+    [GMenuEffectsWindow sharedWindow].hidden = NO;
+//    if (@available(iOS 13.0, *)) {
+//        [menu showMenuFromView:self.view rect:rect];
+//    } else {
         [menu setTargetRect:rect inView:self.view];
         [menu setMenuVisible:YES animated:YES];
-    }
+    menu.menuViewContainer.fillColor = Color_HEX(@"#504F56");
+    menu.menuViewContainer.cornerRadius = 6;
+    menu.menuViewContainer.arrowSize = CGSizeMake(17/2, 9.7/2);
+//    }
 }
 
-- (NSArray<UIMenuItem *> *)getLongTouchMessageCellMenuList:(RCMessageModel *)model {
-    UIMenuItem *copyItem = [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Copy")
-                                                      action:@selector(onCopyMessage:)];
-    UIMenuItem *deleteItem =
-        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Delete")
-                                   action:@selector(onDeleteMessage:)];
-
-    UIMenuItem *recallItem =
-        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Recall")
-                                   action:@selector(onRecallMessage:)];
-    UIMenuItem *multiSelectItem =
-        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"MessageTapMore")
-                                   action:@selector(onMultiSelectMessageCell:)];
-
-    UIMenuItem *referItem =
-        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Reference")
-                                   action:@selector(onReferenceMessageCell:)];
+//MARK: 融云修改，长按事件
+- (NSArray<GMenuItem *> *)getLongTouchMessageCellMenuList:(RCMessageModel *)model {
+    GMenuItem *copyItem = [[GMenuItem alloc] initWithTitle:RCLocalizedString(@"Copy")
+                                                    target:self
+                                                    action:@selector(onCopyMessage:)];
+//    UIMenuItem *deleteItem =
+//        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Delete")
+//                                   action:@selector(onDeleteMessage:)];
+//
+//    UIMenuItem *recallItem =
+//        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Recall")
+//                                   action:@selector(onRecallMessage:)];
+//    UIMenuItem *multiSelectItem =
+//        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"MessageTapMore")
+//                                   action:@selector(onMultiSelectMessageCell:)];
+//
+//    UIMenuItem *referItem =
+//        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Reference")
+//                                   action:@selector(onReferenceMessageCell:)];
     NSMutableArray *items = @[].mutableCopy;
+//    [items addObject:copyItem];
     if (model.content.destructDuration > 0) {
-        [items addObject:deleteItem];
-        if ([self.util canRecallMessageOfModel:model]) {
-            [items addObject:recallItem];
-        }
+//        [items addObject:deleteItem];
+//        if ([self.util canRecallMessageOfModel:model]) {
+//            [items addObject:recallItem];
+//        }
     } else {
         if ([model.content isMemberOfClass:[RCTextMessage class]] ||
             [model.content isMemberOfClass:[RCReferenceMessage class]]) {
             [items addObject:copyItem];
         }
-        [items addObject:deleteItem];
+        if ( [model.content isMemberOfClass:[RCHQVoiceMessage class]] ) { //[model.content isMemberOfClass:[RCVoiceMessage class]] ||
+            //音频
+            if (model.showVoiceText == YES) {
+                GMenuItem *copyItem = [[GMenuItem alloc] initWithTitle:@"取消"
+                                                                target:self
+                                                                action:@selector(disbleChangeText:)];
+                [items addObject:copyItem];
+            } else {
+                GMenuItem *copyItem = [[GMenuItem alloc] initWithTitle:@"转文字"
+                                                                target:self
+                                                                action:@selector(changeToText:)];
+                [items addObject:copyItem];
+            }
+        }
+//        [items addObject:deleteItem];
         if ([self.util canRecallMessageOfModel:model]) {
-            [items addObject:recallItem];
+//            [items addObject:recallItem];
         }
         if ([self.util canReferenceMessage:model]) {
-            [items addObject:referItem];
-        }        
+//            [items addObject:referItem];
+        }
+        
     }
     
     BOOL translateEnable = [self isTranslationEnable] && !model.isTranslated && [model.content isKindOfClass:[RCTextMessage class]] && !model.translating;
     if (translateEnable) {
-        UIMenuItem *transItem =
-        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Translate")
-                                   action:@selector(onTranslateMessageCell:)];
-        [items addObject:transItem];
+//        UIMenuItem *transItem =
+//        [[UIMenuItem alloc] initWithTitle:RCLocalizedString(@"Translate")
+//                                   action:@selector(onTranslateMessageCell:)];
+//        [items addObject:transItem];
     }
     if (self.conversationType != ConversationType_SYSTEM) {
-        [items addObject:multiSelectItem];
+//        [items addObject:multiSelectItem];
     }
     
     return items.copy;
@@ -2422,6 +2553,16 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
 
 - (BOOL)didTapCommonPhrasesButton {
     return NO;
+}
+
+- (void)didTapChangeText:(RCMessageModel *)model {
+    self.currentSelectedModel = model;
+    [self changeToText:model];
+}
+
+-(void)didTapDisableVoiceText:(RCMessageModel *)model {
+    model.showVoiceText = NO;
+    [self uploadModelHeight:model];
 }
 
 #pragma mark 内部点击方法
@@ -2766,7 +2907,7 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
 
 - (void)updateForMessageSendError:(RCErrorCode)nErrorCode
                           message:(RCMessage *)message
-             ifResendNotification:(bool)ifResendNotification{
+             ifResendNotification:(bool)ifResendNotification {
     long messageId = message.messageId;
     RCMessageContent *content = message.content;
     DebugLog(@"message<%ld> send failed error code %d", messageId, (int)nErrorCode);
@@ -2856,6 +2997,12 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
                 [model.content isKindOfClass:[RCHQVoiceMessage class]]) {
                 message = (RCHQVoiceMessage *)model.content;
                 message.localPath = ((RCHQVoiceMessage *)info.hqVoiceMsg.content).localPath;
+                
+                if(model.showVoiceText == YES && model.loadingVoiceText == YES) {
+                    //MARK: 刷新音频转文字
+                    [self _changeToText:model];
+                }
+                
                 break;
             }
         }
@@ -2925,6 +3072,8 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
             [self deleteMessage:delModel memoryOnly:YES];
             UIMenuController *menu = [UIMenuController sharedMenuController];
             menu.menuVisible = NO;
+            GMenuController *menu2 = [GMenuController sharedMenuController];
+            menu2.menuVisible = NO;
         }
         //钩子
         [self messageDestructing:notification];
@@ -3326,25 +3475,30 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
                 [__cell setDataModel:rcMsg];
                 [__cell playVoice];
             } else {
-                if ([rcMsg.content isKindOfClass:RCVoiceMessage.class]) {
-                    __cell = (RCVoiceMessageCell *)[self.conversationMessageCollectionView
-                        dequeueReusableCellWithReuseIdentifier:[[RCVoiceMessage class] getObjectName]
-                                                  forIndexPath:indexPath];
-                    [rcMsg.receivedStatusInfo markAsListened];
-                } else if ([rcMsg.content isKindOfClass:RCHQVoiceMessage.class]) {
-                    __cell = [self.conversationMessageCollectionView
-                        dequeueReusableCellWithReuseIdentifier:[[RCHQVoiceMessage class] getObjectName]
-                                                  forIndexPath:indexPath];
-                    if (((RCHQVoiceMessage *)rcMsg.content).localPath.length > 0) {
-                        [rcMsg.receivedStatusInfo markAsListened];
-                    }
-                }
-                [self.conversationMessageCollectionView reloadItemsAtIndexPaths:@[ indexPath ]];
-                [__cell setDataModel:rcMsg];
-                [__cell setDelegate:self];
-                if (__cell && ([__cell isKindOfClass:[RCVoiceMessageCell class]] || [__cell isKindOfClass:[RCHQVoiceMessageCell class]])) {                
-                    [__cell playVoice];
-                }
+                //FIXME: 有可能报错
+//                @try {
+//                    if ([rcMsg.content isKindOfClass:RCVoiceMessage.class]) {
+//                        __cell = (RCVoiceMessageCell *)[self.conversationMessageCollectionView
+//                            dequeueReusableCellWithReuseIdentifier:[[RCVoiceMessage class] getObjectName]
+//                                                      forIndexPath:indexPath];
+//                        [rcMsg.receivedStatusInfo markAsListened];
+//                    } else if ([rcMsg.content isKindOfClass:RCHQVoiceMessage.class]) {
+//                        __cell = [self.conversationMessageCollectionView
+//                            dequeueReusableCellWithReuseIdentifier:[[RCHQVoiceMessage class] getObjectName]
+//                                                      forIndexPath:indexPath];
+//                        if (((RCHQVoiceMessage *)rcMsg.content).localPath.length > 0) {
+//                            [rcMsg.receivedStatusInfo markAsListened];
+//                        }
+//                    }
+//                } @catch(NSException *except) {
+//                    NSLog(@"dequeueReusableCellWithReuseIdentifier NSException: %@", except);
+//                }
+//                [self.conversationMessageCollectionView reloadItemsAtIndexPaths:@[ indexPath ]];
+//                [__cell setDataModel:rcMsg];
+//                [__cell setDelegate:self];
+//                if (__cell && ([__cell isKindOfClass:[RCVoiceMessageCell class]] || [__cell isKindOfClass:[RCHQVoiceMessageCell class]])) {                
+//                    [__cell playVoice];
+//                }
             }
         }
     });
@@ -3577,21 +3731,22 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
 }
 
 - (NSArray *)getLeftBackButton {
-    int count = [[RCCoreClient sharedCoreClient] getUnreadCount:self.displayConversationTypeArray];
+//    int count = [[RCCoreClient sharedCoreClient] getUnreadCount:self.displayConversationTypeArray];
     
-    NSString *backString = nil;
-    if (count > 0 && count < 100) {
-        backString = [NSString
-            stringWithFormat:@"%@(%d)", RCLocalizedString(@"Back"), count];
-    } else if (count >= 100 && count < 1000) {
-        backString = [NSString
-            stringWithFormat:@"%@(99+)", RCLocalizedString(@"Back")];
-    } else if (count >= 1000) {
-        backString =
-            [NSString stringWithFormat:@"%@(...)", RCLocalizedString(@"Back")];
-    } else {
-        backString = RCLocalizedString(@"Back");
-    }
+    NSString *backString = @" ";
+    //MARK: 融云修改 返回按键
+//    if (count > 0 && count < 100) {
+//        backString = [NSString
+//            stringWithFormat:@"%@(%d)", RCLocalizedString(@"Back"), count];
+//    } else if (count >= 100 && count < 1000) {
+//        backString = [NSString
+//            stringWithFormat:@"%@(99+)", RCLocalizedString(@"Back")];
+//    } else if (count >= 1000) {
+//        backString =
+//            [NSString stringWithFormat:@"%@(...)", RCLocalizedString(@"Back")];
+//    } else {
+//        backString = RCLocalizedString(@"Back");
+//    }
     NSArray *items;
     UIImage *imgMirror = RCResourceImage(@"navigator_btn_back");
     imgMirror = [RCSemanticContext imageflippedForRTL:imgMirror];
@@ -3617,6 +3772,7 @@ static NSString *const rcMessageBaseCellIndentifier = @"rcMessageBaseCellIndenti
 - (UIView *)extensionView {
     if (!_extensionView) {
         _extensionView = [[UIView alloc] init];
+        _extensionView.backgroundColor = UIColor.color_conversation_bg;
         [self.view addSubview:_extensionView];
     }
     return _extensionView;

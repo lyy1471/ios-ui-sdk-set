@@ -177,6 +177,7 @@ static RCVoicePlayer *rcVoicePlayerHandler = nil;
 - (BOOL)startPlayVoice:(NSData *)data {
     NSError *error = nil;
 
+    [[NSNotificationCenter defaultCenter] postNotificationName:NotificationStopPlayMusic object:nil];
     self.audioPlayer = [[AVAudioPlayer alloc] initWithData:data error:&error];
     self.audioPlayer.delegate = self;
     self.audioPlayer.volume = 1.0;

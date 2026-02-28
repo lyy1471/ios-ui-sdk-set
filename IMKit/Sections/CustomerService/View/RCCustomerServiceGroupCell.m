@@ -37,7 +37,6 @@
 }
 
 #pragma mark – Private Methods
-
 - (void)setUpView {
     self.backgroundColor = [RCKitUtility generateDynamicColor:HEXCOLOR(0xffffff)
                                                     darkColor:[HEXCOLOR(0x1c1c1e) colorWithAlphaComponent:0.4]];
@@ -47,9 +46,12 @@
     self.groupName.font = [[RCKitConfig defaultConfig].font fontOfSecondLevel];
     [self.contentView addSubview:self.groupName];
 
+    //MARK: 融云去掉打钩
+    //MARK: 消息已读未读
     self.selectImageView = [[RCBaseImageView alloc]
         initWithFrame:CGRectMake((45 - 13) / 2, (self.contentView.frame.size.height - 10) / 2, 13, 10)];
     self.selectImageView.image = RCResourceImage(@"check");
-    [self.contentView addSubview:self.selectImageView];
+    //MARK: 融云修改 - 已读
+//    [self.contentView addSubview:self.selectImageView];
 }
 @end

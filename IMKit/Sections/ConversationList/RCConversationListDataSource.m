@@ -61,7 +61,7 @@
     if ([self.delegate respondsToSelector:@selector(showConversationOnTopPriority)]) {
         topPriority = [self.delegate showConversationOnTopPriority];
     }
-    [[RCCoreClient sharedCoreClient] getConversationList:ws.displayConversationTypeArray
+    [[RCCoreClient sharedCoreClient] getConversationList:ws.displayConversationTypeArray ?: @[]
                                                    count:PagingCount
                                                startTime:operationTime
                                              topPriority:topPriority
@@ -105,6 +105,7 @@
     return NO;
 }
 
+///MARK: 首次加载会话列表
 - (void)forceLoadConversationModelList:(void (^)(NSMutableArray<RCConversationModel *> *modelList))completion {
     dispatch_async(self.updateEventQueue, ^{
         NSMutableArray<RCConversationModel *> *modelList = [[NSMutableArray alloc] init];
@@ -115,14 +116,26 @@
         if ([[RCIM sharedRCIM] getConnectionStatus] != ConnectionStatus_SignOut) {
             int count = (int)MAX(self.currentCount, PagingCount);
             dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
-            [[RCCoreClient sharedCoreClient] getConversationList:self.displayConversationTypeArray count:count startTime:0 topPriority:topPriority completion:^(NSArray<RCConversation *> * _Nullable conversationList) {
+            [[RCCoreClient sharedCoreClient] getConversationList:self.displayConversationTypeArray ?: @[] count:count startTime:0 topPriority:topPriority completion:^(NSArray<RCConversation *> * _Nullable conversationList) {
                 [RCIMNotificationDataContext updateNotificationLevelWith:conversationList];
+//                int onlineCount = 0;
                 for (RCConversation *conversation in conversationList) {
                     RCConversationModel *model = [[RCConversationModel alloc] initWithConversation:conversation extend:nil];
                     model.topCellBackgroundColor = self.topCellBackgroundColor;
                     model.cellBackgroundColor = self.cellBackgroundColor;
                     RCLogI(@"conversation targetid:%@,type:%@,unreadMessageCount:%@", conversation.targetId, @(conversation.conversationType), @(model.unreadMessageCount));
-                    [modelList addObject:model];
+                    
+                    //MARK: 融云修改，在线状态排序
+//                    if (model.conversationType == ConversationType_SYSTEM) {
+//                        onlineCount ++;
+//                    }
+                    model.isOnline = [IMChatManager.shared isOnline:model.targetId];
+//                    if (model.conversationType == ConversationType_PRIVATE && model.isOnline == YES) {
+//                        [modelList insertObject:model atIndex:onlineCount];
+//                        onlineCount ++;
+//                    } else {
+                        [modelList addObject:model];
+//                    }
                 }
                 dispatch_semaphore_signal(semaphore);
             }];
@@ -157,6 +170,8 @@
                 collectedModel.unreadMessageCount += model.unreadMessageCount;
                 collectedModel.mentionedCount = model.mentionedCount;
                 collectedModel.isTop |= model.isTop;
+                //MARK: 融云修改，在线状态
+                collectedModel.isOnline = [IMChatManager.shared isOnline:model.targetId];
                 [modelList removeObject:model];
             } else {
                 model.conversationModelType = RC_CONVERSATION_MODEL_TYPE_COLLECTION;

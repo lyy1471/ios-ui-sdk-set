@@ -12,6 +12,8 @@
 
 @interface RCPhotoPreviewCollectionViewController : RCBaseCollectionViewController
 
+@property (nonatomic, assign) NSInteger maxCount;
+
 @property (nonatomic, copy) void (^finishPreviewAndBackPhotosPicker)
     (NSMutableArray *selectArr, NSArray *assetPhotos, BOOL isFull);
 

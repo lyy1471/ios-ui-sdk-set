@@ -9,9 +9,9 @@
 
 // 日志输出
 #ifdef DEBUG
-#define RCMJRefreshLog(...) NSLog(__VA_ARGS__)
+#define RCMJRefreNHLog(...) NSLog(__VA_ARGS__)
 #else
-#define RCMJRefreshLog(...)
+#define RCMJRefreNHLog(...)
 #endif
 
 // 过期提醒

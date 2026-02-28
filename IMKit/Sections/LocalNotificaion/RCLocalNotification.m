@@ -136,6 +136,16 @@ static RCLocalNotification *__rc__LocalNotification = nil;
         } else {
             content.sound = [UNNotificationSound defaultSound];
         }
+        
+        if ([message.content isKindOfClass:RCCommandMessage.class]) {
+            RCCommandMessage *cmd = (RCCommandMessage *)message.content;
+            if ([cmd.name isEqualToString:@"CallSignal"] && [pushContent isEqualToString:@"RC:CmdMsg"]) {
+                //MARK： 暂时全部显示连麦
+                pushContent = @"您有一条连麦消息";
+                content.body = pushContent;
+                content.sound = nil;// 关键步骤来避免提示音
+            }
+        }
         NSString *requestWithIdentifier = message.messageUId;
         if (pushConfig) {
             if (pushConfig.iOSConfig && pushConfig.iOSConfig.apnsCollapseId && pushConfig.iOSConfig.apnsCollapseId.length > 0) {
@@ -430,10 +440,10 @@ static RCLocalNotification *__rc__LocalNotification = nil;
             }
             return;
         }
-        NSString *dispalyName = [RCKitUtility getDisplayName:userInfo];
-        showMessage = [self formatOtherNotification:message name:dispalyName showMessage:showMessage];
+        NSString *displayName = [RCKitUtility getDisplayName:userInfo];
+        showMessage = [self formatOtherNotification:message name:displayName showMessage:showMessage];
         if (resultBlock) {
-            resultBlock(dispalyName, showMessage);
+            resultBlock(displayName, showMessage);
         }
     }];
 }
@@ -451,10 +461,10 @@ static RCLocalNotification *__rc__LocalNotification = nil;
             }
             return;
         }
-        NSString *dispalyName = [RCKitUtility getDisplayName:userInfo];
-        showMessage = [self formatOtherNotification:message name:dispalyName showMessage:showMessage];
+        NSString *displayName = [RCKitUtility getDisplayName:userInfo];
+        showMessage = [self formatOtherNotification:message name:displayName showMessage:showMessage];
         if (resultBlock) {
-            resultBlock(dispalyName, showMessage);
+            resultBlock(displayName, showMessage);
         }
     }];
 }

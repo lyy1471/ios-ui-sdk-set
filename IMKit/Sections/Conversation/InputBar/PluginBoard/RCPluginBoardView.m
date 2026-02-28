@@ -29,8 +29,11 @@
     self.layout = [RCPluginBoardHorizontalCollectionViewLayout new];
     self = [super initWithFrame:frame];
     if (self) {
+        [self setBackgroundColor:UIColor.color_item_background];
+//        [self setBackgroundColor:HEXCOLOR(0xeeeeee)];
         _currentIndex = 0;
-        CGRect contentViewFrame = CGRectMake(0, 0, frame.size.width, frame.size.height);
+//        CGRect contentViewFrame = CGRectMake(0, 0, frame.size.width, frame.size.height);
+        CGRect contentViewFrame = CGRectMake(15, 0, frame.size.width-30, frame.size.height);
         self.contentView = [[RCBaseCollectionView alloc] initWithFrame:contentViewFrame collectionViewLayout:self.layout];
         self.contentView.dataSource = self;
         self.contentView.delegate = self;
@@ -44,7 +47,9 @@
         [self addSubview:self.extensionView];
         [self.contentView setShowsHorizontalScrollIndicator:NO];
         [self.contentView setShowsVerticalScrollIndicator:NO];
-        [self.contentView setBackgroundColor:RCDYCOLOR(0xf5f6f9, 0x1c1c1c)];
+//        [self.contentView setBackgroundColor:RCDYCOLOR(0xf5f6f9, 0x1c1c1c)];
+//        [self.contentView setBackgroundColor:HEXCOLOR(0xeeeeee)];
+        [self.contentView setBackgroundColor:UIColor.clearColor];
         [self.contentView registerClass:[RCPluginBoardItem class] forCellWithReuseIdentifier:RCPluginBoardCell];
         if ([RCKitUtility isRTL]) {
             [self.contentView setTransform:CGAffineTransformMakeScale(-1, 1)];
@@ -63,7 +68,8 @@
     [super setFrame:frame];
     if (_lastWidth != self.bounds.size.width) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.contentView.frame = self.bounds;
+//            self.contentView.frame = self.bounds;
+            self.contentView.frame = CGRectMake(15, 0, self.frame.size.width-30, self.frame.size.height);
             [_contentView reloadData];
             [self scrollToCurrentIndexIfNeeded];
         });

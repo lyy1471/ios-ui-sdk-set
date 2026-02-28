@@ -63,6 +63,9 @@ static NSString *const videoCellReuseIdentifier = @"VideoPreviewCell";
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    if (self.maxCount == 0) {
+        self.maxCount = 9;
+    }
     self.automaticallyAdjustsScrollViewInsets = NO;
     self.collectionView.scrollsToTop = NO;
     self.collectionView.backgroundColor = [UIColor blackColor];
@@ -277,7 +280,7 @@ static NSString *const videoCellReuseIdentifier = @"VideoPreviewCell";
                                   self.allPhotosArr[i].isSelect = NO;
                                   [self _updateTopBarStatus];
                               } else {
-                                  if (self.selectedArr.count < 9) {
+                                  if (self.selectedArr.count < self.maxCount) {
                                       [self animationWithLayer:self.selectedButton.layer];
                                       RCAssetModel *model = self.previewPhotosArr[self.currentIndex];
                                       model.isSelect = YES;
@@ -311,7 +314,8 @@ static NSString *const videoCellReuseIdentifier = @"VideoPreviewCell";
                                       self.allPhotosArr[i].isSelect = YES;
                                       [self _updateTopBarStatus];
                                   } else {
-                                      [RCAlertView showAlertController:nil message:RCLocalizedString(@"Max_Selected_Photos") cancelTitle:RCLocalizedString(@"i_know_it") inViewController:self];
+                                      [RCAlertView showAlertController:nil message:[NSString stringWithFormat:@"最多只能选择%zd张",self.maxCount] cancelTitle:RCLocalizedString(@"i_know_it") inViewController:self];
+//                                      [RCAlertView showAlertController:nil message:RCLocalizedString(@"Max_Selected_Photos") cancelTitle:RCLocalizedString(@"i_know_it") inViewController:self];
                                   }
                               }
                               [self _updateBottomSendImageCountButton];

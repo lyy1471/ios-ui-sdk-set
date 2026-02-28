@@ -88,6 +88,11 @@
 
  */
 @property (nonatomic, assign) BOOL showPortrait;
+
+
+///气泡大小
+@property (nonatomic, assign) CGSize bubbleSize;
+
 /*!
  设置当前消息Cell的数据模型
 

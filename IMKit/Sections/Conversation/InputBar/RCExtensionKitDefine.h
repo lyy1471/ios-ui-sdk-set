@@ -49,6 +49,12 @@ typedef NS_ENUM(NSInteger, RCChatSessionInputBarControlStyle) {
      输入框
      */
     RC_CHAT_INPUT_BAR_STYLE_CONTAINER = 8,
+    
+    ///AI模式 带发送按键
+    RC_CHAT_INPUT_BAR_STYLE_AI_CONTAINER = 9,
+    
+    ///AI模式 只有输入框
+    RC_CHAT_INPUT_BAR_STYLE_AI_CONTAINER_ONLY_INPUT = 10,
 };
 
 /*!
@@ -129,6 +135,12 @@ typedef NS_ENUM(NSInteger, KBottomBarStatus) {
      阅后即焚输入状态
      */
     KBottomBarDestructStatus,
+    
+//    ///AI会话的未输入模式
+//    KBottomBarAIUnInputStatus,
+//    
+//    ///AI会话的输入模式（带发送按键）
+//    KBottomBarAIInputStatus,
 };
 
 #endif /* RCExtensionKitDefine_h */

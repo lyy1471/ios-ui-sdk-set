@@ -15,7 +15,8 @@
 #import "RCInputContainerView.h"
 #import "RCMenuContainerView.h"
 #import "RCBaseNavigationController.h"
-#define RC_ChatSessionInputBar_Height 49.5f
+#define RC_ChatSessionInputBar_Height 60.f
+//#define RC_ChatSessionInputBar_Height 52.f
 ///输入栏扩展输入的唯一标识
 #define INPUT_MENTIONED_SELECT_TAG 1000
 #define PLUGIN_BOARD_ITEM_ALBUM_TAG 1001
@@ -402,6 +403,9 @@
  */
 - (void)inputTextViewDidChange:(UITextView *)inputTextView;
 
+///发送消息（仅限AI模式）
+- (void)inputTextViewDidSend:(UITextView *)inputTextView;
+
 /*!
  输入框中内容已经发生变化的回调-讯飞
 
@@ -424,6 +428,10 @@
  */
 - (void)pluginBoardView:(RCPluginBoardView *)pluginBoardView clickedItemWithTag:(NSInteger)tag;
 
+/*!
+ 点击表情tag的回调
+ */
+- (void)emojiViewDidTouched:(RCInputContainerView *)containerView;
 /*!
  点击表情的回调
 

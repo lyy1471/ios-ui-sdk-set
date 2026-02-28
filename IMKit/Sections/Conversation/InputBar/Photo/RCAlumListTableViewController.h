@@ -13,6 +13,7 @@
 @interface RCAlumListTableViewController : RCBaseTableViewController
 @property (nonatomic, strong) NSArray *libraryList;
 @property (nonatomic, weak) id<RCAlbumListViewControllerDelegate> delegate;
+@property (nonatomic, assign) NSInteger maxCount;
 @end
 
 @protocol RCAlbumListViewControllerDelegate <NSObject>

@@ -53,7 +53,7 @@ NSString *const RCKitDispatchConversationStatusChangeNotification =
 @end
 
 static RCIM *__rongUIKit = nil;
-static NSString *const RCIMKitVersion = @"5.10.4_opensource";
+static NSString *const RCIMKitVersion = @"5.10.2.100_opensource";
 @implementation RCIM
 
 + (instancetype)sharedRCIM {
@@ -65,7 +65,7 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             __rongUIKit.groupUserInfoDataSource = nil;
             __rongUIKit.groupInfoDataSource = nil;
             __rongUIKit.enableMessageAttachUserInfo = NO;
-            __rongUIKit.enablePersistentUserInfoCache = NO;
+            __rongUIKit.enablePersistentUserInfoCache = YES;
             __rongUIKit.hasNotifydExtensionModuleUserId = NO;
             __rongUIKit.automaticDownloadHQVoiceMsgEnable = YES;
             [[RongIMKitExtensionManager sharedManager] loadAllExtensionModules];
@@ -576,9 +576,10 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
         [audioSession setActive:YES error:nil];
     }else {
         //不独占音频 且 所有sdk都没有使用音频再归还给其他app。
-        [[AVAudioSession sharedInstance] setActive:NO
-                                       withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
-                                             error:nil];
+        //FIXME: 融云导致音频播放失败？？
+//        [[AVAudioSession sharedInstance] setActive:NO
+//                                       withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation
+//                                             error:nil];
     }
 }
 
@@ -800,8 +801,13 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
     if ([self beforeInterceptSendMessage:message]) {
         return nil;
     }
-
+    
+    long long sendTime = [DateTool currentTimestamp];
     RCMessage *rcMessage = [[RCCoreClient sharedCoreClient] sendMessage:message pushContent:pushContent pushData:pushData successBlock:^(RCMessage *successMessage) {
+        
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:successMessage.targetId messageUid:successMessage.messageUId objectName:successMessage.objectName conversationType:successMessage.conversationType isSuccess:YES];
+        
         [self postSendMessageSentNotification:successMessage.targetId
                              conversationType:successMessage.conversationType
                                     messageId:successMessage.messageId
@@ -812,6 +818,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             successBlock(successMessage.messageId);
         }
     } errorBlock:^(RCErrorCode nErrorCode, RCMessage *errorMessage) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:errorMessage.targetId messageUid:errorMessage.messageUId objectName:errorMessage.objectName conversationType:errorMessage.conversationType isSuccess:NO];
+        
         if (nErrorCode == RC_MSG_REPLACED_SENSITIVE_WORD) {
             [self postSendMessageSentNotification:errorMessage.targetId
                                  conversationType:errorMessage.conversationType
@@ -862,8 +871,12 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
     if ([self beforeInterceptSendMessage:message]) {
         return nil;
     }
-    
+    long long sendTime = [DateTool currentTimestamp];
     RCMessage *rcMessage = [[RCCoreClient sharedCoreClient] sendMessage:message pushContent:pushContent pushData:pushData successBlock:^(RCMessage *successMessage) {
+        
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:successMessage.targetId messageUid:successMessage.messageUId objectName:successMessage.objectName conversationType:successMessage.conversationType isSuccess:YES];
+        
         [self postSendMessageSentNotification:successMessage.targetId
                              conversationType:successMessage.conversationType
                                     messageId:successMessage.messageId
@@ -873,6 +886,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             successBlock(successMessage);
         }
     } errorBlock:^(RCErrorCode nErrorCode, RCMessage *errorMessage) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:errorMessage.targetId messageUid:errorMessage.messageUId objectName:errorMessage.objectName conversationType:errorMessage.conversationType isSuccess:NO];
+        
         if (nErrorCode == RC_MSG_REPLACED_SENSITIVE_WORD) {
             [self postSendMessageSentNotification:errorMessage.targetId
                                  conversationType:errorMessage.conversationType
@@ -1138,6 +1154,7 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
         return nil;
     }
     
+    long long sendTime = [DateTool currentTimestamp];
     RCMessage *rcMessage = [[RCCoreClient sharedCoreClient] sendMediaMessage:message pushContent:pushContent pushData:pushData progress:^(int progress, RCMessage *progressMessage) {
         NSDictionary *statusDic = @{
             @"targetId" : progressMessage.targetId,
@@ -1154,6 +1171,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             progressBlock(progress, progressMessage.messageId);
         }
     } successBlock:^(RCMessage *successMessage) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:message.targetId messageUid:message.messageUId objectName:message.objectName conversationType:message.conversationType isSuccess:YES];
+      
         [self postSendMessageSentNotification:successMessage.targetId
                              conversationType:successMessage.conversationType
                                     messageId:successMessage.messageId
@@ -1164,6 +1184,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             successBlock(successMessage.messageId);
         }
     } errorBlock:^(RCErrorCode nErrorCode, RCMessage *errorMessage) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:errorMessage.targetId messageUid:errorMessage.messageUId objectName:errorMessage.objectName conversationType:errorMessage.conversationType isSuccess:NO];
+       
         [self postSendMessageErrorNotification:errorMessage.targetId
                               conversationType:errorMessage.conversationType
                                      messageId:errorMessage.messageId
@@ -1221,7 +1244,8 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
     if ([self beforeInterceptSendMessage:message]) {
         return nil;
     }
-
+    
+    long long sendTime = [DateTool currentTimestamp];
     RCMessage *rcMessage = [[RCCoreClient sharedCoreClient] sendMediaMessage:message pushContent:pushContent pushData:pushData progress:^(int progress, RCMessage *progressMessage) {
         NSDictionary *statusDic = @{
             @"targetId" : progressMessage.targetId,
@@ -1237,6 +1261,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             progressBlock(progress, progressMessage);
         }
     } successBlock:^(RCMessage *successMessage) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:message.targetId messageUid:message.messageUId objectName:message.objectName conversationType:message.conversationType isSuccess:YES];
+      
         [self postSendMessageSentNotification:successMessage.targetId
                              conversationType:successMessage.conversationType
                                     messageId:successMessage.messageId
@@ -1246,6 +1273,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             successBlock(successMessage);
         }
     } errorBlock:^(RCErrorCode nErrorCode, RCMessage *errorMessage) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:errorMessage.targetId messageUid:errorMessage.messageUId objectName:errorMessage.objectName conversationType:errorMessage.conversationType isSuccess:NO];
+       
         [self postSendMessageErrorNotification:errorMessage.targetId
                               conversationType:errorMessage.conversationType
                                      messageId:errorMessage.messageId
@@ -1287,6 +1317,7 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
                          cancel:(void (^)(long messageId))cancelBlock {
     RCConversationType conversationType = message.conversationType;
     NSString *targetId = [message.targetId copy];
+    long long sendTime = [DateTool currentTimestamp];
     RCMessage *rcMessage = [[RCCoreClient sharedCoreClient] sendMediaMessage:message pushContent:pushContent pushData:pushData uploadPrepare:uploadPrepareBlock progress:^(int progress, long messageId) {
         NSDictionary *statusDic = @{
             @"targetId" : targetId,
@@ -1300,6 +1331,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             progressBlock(progress, messageId);
         }
     } success:^(long messageId) {
+        ///埋点日志
+        [PointService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:message.targetId messageUid:message.messageUId objectName:message.objectName conversationType:message.conversationType isSuccess:YES];
+      
         [self postSendMessageSentNotification:targetId
                              conversationType:conversationType
                                     messageId:messageId
@@ -1310,6 +1344,9 @@ static NSString *const RCIMKitVersion = @"5.10.4_opensource";
             successBlock(messageId);
         }
     } error:^(RCErrorCode errorCode, long messageId) {
+        ///埋点日志
+//        [LogService uploadOverseasImSendEventWithsendTime:sendTime sentTime:[DateTool currentTimestamp] targetId:errorMessage.targetId messageUid:errorMessage.messageUId objectName:errorMessage.objectName conversationType:errorMessage.conversationType isSuccess:NO];
+       
         [self postSendMessageErrorNotification:targetId
                               conversationType:conversationType
                                      messageId:messageId

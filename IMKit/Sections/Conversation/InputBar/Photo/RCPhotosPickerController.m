@@ -47,6 +47,7 @@ static NSString *const reuseIdentifier = @"Cell";
     if (self) {
         self.assetArray = [NSMutableArray new];
         self.selectedAssets = [NSMutableArray new];
+        self.maxCount = 9;
         self.collectionView.backgroundColor = RCDYCOLOR(0xffffff, 0x000000);
         [[PHPhotoLibrary sharedPhotoLibrary] registerChangeObserver:self];
     }
@@ -204,6 +205,7 @@ static NSString *const reuseIdentifier = @"Cell";
     RCPhotoPreviewCollectionViewController *previewController =
     [RCPhotoPreviewCollectionViewController imagePickerViewController];
     previewController.isFull = self.isFull;
+    previewController.maxCount = self.maxCount;
     [previewController previewPhotosWithSelectArr:self.selectedAssets
                                      allPhotosArr:self.assetArray
                                      currentIndex:selectModel.index
@@ -290,6 +292,7 @@ static NSString *const reuseIdentifier = @"Cell";
     RCPhotoPreviewCollectionViewController *previewController =
     [RCPhotoPreviewCollectionViewController imagePickerViewController];
     previewController.isFull = self.isFull;
+    previewController.maxCount = self.maxCount;
     [previewController previewPhotosWithSelectArr:self.selectedAssets
                                      allPhotosArr:self.assetArray
                                      currentIndex:0
@@ -311,8 +314,9 @@ static NSString *const reuseIdentifier = @"Cell";
 #pragma mark - Private Methods
 - (BOOL)cellCanChangeSelectedState:(RCAssetModel *)assetModel {
     if (!assetModel.isSelect) {
-        if (self.selectedAssets.count >= 9) {
-            [RCAlertView showAlertController:nil message:RCLocalizedString(@"Max_Selected_Photos") cancelTitle:RCLocalizedString(@"i_know_it") inViewController:self];
+        if (self.selectedAssets.count >= self.maxCount) {
+//            [RCAlertView showAlertController:nil message:RCLocalizedString(@"Max_Selected_Photos") cancelTitle:RCLocalizedString(@"i_know_it") inViewController:self];
+            [RCAlertView showAlertController:nil message:[NSString stringWithFormat:@"最多只能选择%zd张",self.maxCount] cancelTitle:RCLocalizedString(@"i_know_it") inViewController:self];
             return NO;
         }
         

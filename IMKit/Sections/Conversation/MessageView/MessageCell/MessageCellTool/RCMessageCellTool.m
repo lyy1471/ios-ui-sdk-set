@@ -14,13 +14,17 @@
 + (UIImage *)getDefaultMessageCellBackgroundImage:(RCMessageModel *)model{
     UIImage *bubbleImage;
     if (MessageDirection_RECEIVE == model.messageDirection) {
-        bubbleImage = RCResourceImage(@"chat_from_bg_normal");
+        //MARK: 融云修改 气泡
+        bubbleImage = [UIImage imageNamed:@"chat_bubble_left_v2"];
+//        bubbleImage = RCResourceImage(@"chat_from_bg_normal");
     } else {
-        if ([self isWhiteBubbleImageWithSendMesageCell:model.objectName]) {
-            bubbleImage = RCResourceImage(@"chat_to_bg_white");
-        }else{
-            bubbleImage = RCResourceImage(@"chat_to_bg_normal");
-        }
+        //MARK: 融云修改 气泡
+        bubbleImage = [UIImage imageNamed:@"chat_bubble_right_v2"];
+//        if ([self isWhiteBubbleImageWithSendMesageCell:model.objectName]) {
+//            bubbleImage = RCResourceImage(@"chat_to_bg_white");
+//        }else{
+//            bubbleImage = RCResourceImage(@"chat_to_bg_normal");
+//        }
     }
     if ([RCKitUtility isRTL]) {
         bubbleImage = [bubbleImage imageFlippedForRightToLeftLayoutDirection];
@@ -139,12 +143,14 @@
 + (NSDictionary *)getTextLinkOrPhoneNumberAttributeDictionary:(RCMessageDirection)msgDirection{
     if (msgDirection == MessageDirection_SEND ) {
         return @{@(NSTextCheckingTypeLink) : @{NSForegroundColorAttributeName : RCDYCOLOR(0x0099ff, 0x005F9E)},
-                 @(NSTextCheckingTypePhoneNumber) : @{ NSForegroundColorAttributeName : [RCKitUtility generateDynamicColor:HEXCOLOR(0x0099ff) darkColor:HEXCOLOR(0x005F9E)]
+//                 @(NSTextCheckingTypePhoneNumber) : @{ NSForegroundColorAttributeName : [RCKitUtility generateDynamicColor:HEXCOLOR(0x0099ff) darkColor:HEXCOLOR(0x005F9E)]
+                 @(NSTextCheckingTypePhoneNumber) : @{ NSForegroundColorAttributeName : [RCKitUtility generateDynamicColor:HEXCOLOR(0xE2E2E2) darkColor:HEXCOLOR(0x005F9E)]
                  }
         };
     }else{
         return @{@(NSTextCheckingTypeLink) : @{NSForegroundColorAttributeName : RCDYCOLOR(0x0099ff, 0x1290e2)},
-                 @(NSTextCheckingTypePhoneNumber) : @{ NSForegroundColorAttributeName : [RCKitUtility generateDynamicColor:HEXCOLOR(0x0099ff) darkColor:HEXCOLOR(0x1290e2)]
+//                 @(NSTextCheckingTypePhoneNumber) : @{ NSForegroundColorAttributeName : [RCKitUtility generateDynamicColor:HEXCOLOR(0x0099ff) darkColor:HEXCOLOR(0x1290e2)]
+                 @(NSTextCheckingTypePhoneNumber) : @{ NSForegroundColorAttributeName : [RCKitUtility generateDynamicColor:HEXCOLOR(0xE2E2E2) darkColor:HEXCOLOR(0x1290e2)]
                  }
         };
     }
@@ -153,6 +159,8 @@
 
 #pragma mark - Private Methods
 + (UIImage *)getResizableImage:(UIImage *)image{
-    return [image resizableImageWithCapInsets:UIEdgeInsetsMake(image.size.height * 0.5, image.size.width * 0.5, image.size.height * 0.5, image.size.width * 0.5)];
+    //MARK: 融云修改 气泡
+//    return [image resizableImageWithCapInsets:UIEdgeInsetsMake(image.size.height * 0.5, image.size.width * 0.5, image.size.height * 0.5, image.size.width * 0.5)];
+    return [image resizableImageWithCapInsets:UIEdgeInsetsMake(image.size.height * 0.8, image.size.width * 0.5, image.size.height * 0.2, image.size.width * 0.5) resizingMode:UIImageResizingModeStretch];
 }
 @end

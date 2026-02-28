@@ -8,8 +8,8 @@
 
 #import "RCPluginBoardHorizontalCollectionViewLayout.h"
 
-#define RCPlaginBoardCellSize ((CGSize){75, 80})
-#define HorizontalItemsCount 4
+#define RCPlaginBoardCellSize ((CGSize){75, 65})
+#define HorizontalItemsCount 5 //4
 #define VerticalItemsCount 2
 #define ItemsPerPage (HorizontalItemsCount * VerticalItemsCount)
 
@@ -57,11 +57,11 @@
     NSInteger currentRow = (NSInteger)floor((double)(path.row) / (double)HorizontalItemsCount);
     NSInteger currentColumn = path.row % HorizontalItemsCount;
     CGRect frame = attributes.frame;
-    float leftOffset = (self.collectionView.bounds.size.width - 75 * 4) / 5.0;
+    float leftOffset = (self.collectionView.bounds.size.width - 75 * HorizontalItemsCount) / 5.0;
 
     frame.origin.x = self.itemSize.width * currentColumn + leftOffset * (currentColumn + 1) +
                      currentPage * self.collectionView.bounds.size.width;
-    frame.origin.y = self.itemSize.height * currentRow + 15 + currentRow * 18;
+    frame.origin.y = self.itemSize.height * currentRow + 15 + currentRow * 10;
     frame.size.width = RCPlaginBoardCellSize.width;
     frame.size.height = RCPlaginBoardCellSize.height;
     attributes.frame = frame;

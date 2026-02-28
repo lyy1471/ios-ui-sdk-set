@@ -45,8 +45,7 @@ typedef void (^CompleteBlock)(NSArray *conversationList);
     self.view.backgroundColor = RCDYCOLOR(0xf0f0f6, 0x000000);
     [self.view addSubview:self.conversationTableView];
     self.selectedConversationArray = [[NSMutableArray alloc] init];
-    self.listingConversationArray =
-        [[RCCoreClient sharedCoreClient] getConversationList:@[ @(ConversationType_PRIVATE), @(ConversationType_GROUP) ]];
+    self.listingConversationArray = [[RCCoreClient sharedCoreClient] getConversationList:@[ @(ConversationType_PRIVATE), @(ConversationType_GROUP) ]];
 }
 
 #pragma mark - UITableViewDataSource

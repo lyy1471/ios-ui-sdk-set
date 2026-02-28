@@ -21,6 +21,7 @@
     if (self.disableActionMenu) {
         return NO;
     }
+    [[GMenuController sharedMenuController] setMenuVisible:NO];
     [[UIMenuController sharedMenuController] setMenuItems:nil];
     return [super canPerformAction:action withSender:sender];
 }

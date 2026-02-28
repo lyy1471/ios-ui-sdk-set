@@ -14,7 +14,7 @@
 #define TextViewLineHeight 20.f              //输入框每行文字高度
 #define TextViewSpaceHeight_LessThanMax 17.f //输入框小于最大行时除文字外上下空隙高度
 #define TextViewSpaceHeight 13.f             //输入框大于等于最大行时除文字外上下空隙高度
-#define TextViewRectY 7
+#define TextViewRectY 10
 #define TextViewMaxInputLines 6 //输入框最大行数设置
 #define TextViewMinInputLines 1 //输入框最小行数设置
 @interface RCInputContainerView ()<UITextViewDelegate, RCTextViewDelegate>
@@ -24,6 +24,9 @@
 @property (nonatomic, strong) NSMutableArray *inputContainerSubViewConstraints;
 @property (nonatomic, assign) BOOL textViewBeginEditing;
 @property (nonatomic, assign) RCChatSessionInputBarControlStyle style;
+@property (nonatomic, strong) UIView *limitTipView;
+@property (nonatomic, strong) UILabel *limitTipLabel;
+
 @end
 @implementation RCInputContainerView
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -36,6 +39,8 @@
 
 - (void)rcinit {
     self.maxInputLines = 4;
+//    self.backgroundColor = HEXCOLOR(0xF5F5F5);
+    self.backgroundColor = UIColor.color_conversation_bg;
 }
 
 - (BOOL)hideEmojiButton {
@@ -61,25 +66,51 @@
 - (void)setBottomBarWithStatus:(KBottomBarStatus)bottomBarStatus {
     _currentBottomBarStatus = bottomBarStatus;
     switch (bottomBarStatus) {
-    case KBottomBarRecordStatus: {
-        [self inputTextViewBecomeFirstResponder:NO];
-        [self switchToRecord];
-    } break;
-    case KBottomBarKeyboardStatus: {
-        [self inputTextViewBecomeFirstResponder:YES];
-        [self showInputTextView];
-    } break;
-    case KBottomBarDestructStatus:
-        [self beginDestructMsgMode];
-    case KBottomBarDefaultStatus:
-    case KBottomBarPluginStatus:
-    case KBottomBarEmojiStatus:
-    case KBottomBarCommonPhrasesStatus:
-    default:
-        [self inputTextViewBecomeFirstResponder:NO];
-        [self showInputTextView];
-        break;
+//        ///AI会话的输入模式（带发送按键）
+//        case KBottomBarAIInputStatus:
+//            [self.recordButton mas_updateConstraints:^(MASConstraintMaker *make) {
+//                make.right.equalTo(@-100);
+//            }];
+//            [self.sendButton mas_updateConstraints:^(MASConstraintMaker *make) {
+//                make.width.mas_equalTo(76);
+//                make.height.mas_equalTo(38);
+//            }];
+//            break;
+//        ///AI会话的未输入模式
+//        case KBottomBarAIUnInputStatus:
+//            [self.recordButton mas_updateConstraints:^(MASConstraintMaker *make) {
+//                make.right.equalTo(@-15);
+//            }];
+//            [self.sendButton mas_updateConstraints:^(MASConstraintMaker *make) {
+//                make.width.mas_equalTo(0);
+//                make.height.mas_equalTo(0);
+//            }];
+//            break;
+        case KBottomBarRecordStatus: {
+            [self inputTextViewBecomeFirstResponder:NO];
+            [self switchToRecord];
+        } break;
+        case KBottomBarKeyboardStatus: {
+            [self inputTextViewBecomeFirstResponder:YES];
+            [self showInputTextView];
+        } break;
+        case KBottomBarDestructStatus:
+            [self beginDestructMsgMode];
+        case KBottomBarDefaultStatus:
+        case KBottomBarPluginStatus:
+        case KBottomBarEmojiStatus:
+        case KBottomBarCommonPhrasesStatus:
+        default:
+            [self inputTextViewBecomeFirstResponder:NO];
+            [self showInputTextView];
+            break;
     }
+}
+
+- (void)updateStyle:(RCChatSessionInputBarControlStyle)style {
+    self.style = style;
+    [self setLayoutForInputContainerView:style];
+//    _sendButton.backgroundColor = UIColor.color_4F3F83;
 }
 
 #pragma mark - UITextViewDelegate
@@ -126,42 +157,48 @@
 }
 
 - (void)voiceRecordButtonTouchDown:(UIButton *)sender {
-    sender.backgroundColor = RCDYCOLOR(0xe0e2e3,0x323232);
+//    sender.backgroundColor = RCDYCOLOR(0xe0e2e3,0x323232);
+    sender.backgroundColor = UIColor.color_alert_background;
     if (self.delegate && [self.delegate respondsToSelector:@selector(inputContainerView:forControlEvents:)]) {
         [self.delegate inputContainerView:self forControlEvents:UIControlEventTouchDown];
     }
 }
 
 - (void)voiceRecordButtonTouchUpInside:(UIButton *)sender {
-    sender.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+//    sender.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+    sender.backgroundColor = UIColor.color_item_background2;
     if (self.delegate && [self.delegate respondsToSelector:@selector(inputContainerView:forControlEvents:)]) {
         [self.delegate inputContainerView:self forControlEvents:UIControlEventTouchUpInside];
     }
 }
 
 - (void)voiceRecordButtonTouchCancel:(UIButton *)sender {
-    sender.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+//    sender.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+    sender.backgroundColor = UIColor.color_item_background2;
     if (self.delegate && [self.delegate respondsToSelector:@selector(inputContainerView:forControlEvents:)]) {
         [self.delegate inputContainerView:self forControlEvents:UIControlEventTouchCancel];
     }
 }
 
 - (void)voiceRecordButtonTouchDragExit:(UIButton *)sender {
-    sender.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+//    sender.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+    sender.backgroundColor = UIColor.color_item_background2;
     if (self.delegate && [self.delegate respondsToSelector:@selector(inputContainerView:forControlEvents:)]) {
         [self.delegate inputContainerView:self forControlEvents:UIControlEventTouchDragExit];
     }
 }
 
 - (void)voiceRecordButtonTouchDragEnter:(UIButton *)sender {
-    sender.backgroundColor = RCDYCOLOR(0xe0e2e3,0x323232);
+//    sender.backgroundColor = RCDYCOLOR(0xe0e2e3,0x323232);
+    sender.backgroundColor = UIColor.color_item_background2;
     if (self.delegate && [self.delegate respondsToSelector:@selector(inputContainerView:forControlEvents:)]) {
         [self.delegate inputContainerView:self forControlEvents:UIControlEventTouchDragEnter];
     }
 }
 
 - (void)voiceRecordButtonTouchUpOutside:(UIButton *)sender {
-    sender.backgroundColor = RCDYCOLOR(0xffffff,0x323232);
+//    sender.backgroundColor = RCDYCOLOR(0xffffff,0x323232);
+    sender.backgroundColor = UIColor.color_item_background2;
     if (self.delegate && [self.delegate respondsToSelector:@selector(inputContainerView:forControlEvents:)]) {
         [self.delegate inputContainerView:self forControlEvents:UIControlEventTouchUpOutside];
     }
@@ -180,6 +217,12 @@
     
     if (self.destructMessageMode) {
         [self endDestructMsgMode];
+    }
+}
+
+- (void)didTouchSendButtonDown:(UIButton *)sender {
+    if (self.delegate && [self.delegate respondsToSelector:@selector(inputTextViewDid:)]) {
+        [self.delegate inputTextViewDid:self.inputTextView];
     }
 }
 
@@ -208,12 +251,17 @@
 
 - (void)endDestructMsgMode {
     self.destructMessageMode = NO;
-    [self.switchButton setImage:RCResourceImage(self.recordButton.hidden ? @"inputbar_voice"
-                                                                                  : @"inputbar_keyboard")
-                       forState:UIControlStateNormal];
-    [self.additionalButton setImage:RCResourceImage(@"inputbar_add")
+    [self.switchButton setImage:self.recordButton.hidden ? @"chat_icon_voice_coin".toImage : @"chat_icon_voice_coin2".toImage
+                   forState:UIControlStateNormal];
+//    [self.switchButton setImage:RCResourceImage(self.recordButton.hidden ? @"inputbar_voice"
+//                                                                                  : @"inputbar_keyboard")
+//                       forState:UIControlStateNormal];
+    [self.additionalButton setImage:@"chat_toolbar_inputbar_add".toImage// RCResourceImage(@"inputbar_add")
                            forState:UIControlStateNormal];
-    [self.emojiButton setImage:RCResourceImage(@"inputbar_emoji") forState:UIControlStateNormal];
+//    [self.emojiButton setImage:RCResourceImage(@"inputbar_emoji") forState:UIControlStateNormal];
+    //MARK: 融云修改 打赏图标
+    [self.emojiButton setImage:[UIImage imageNamed:AppGlobal.shared.isTraditional ? @"chat_icon_pay_coin2" : @"chat_icon_pay_coin"] forState:UIControlStateNormal];
+//    [self.emojiButton setImage:[UIImage imageNamed:@"chat_icon_pay_coin"] forState:UIControlStateNormal];
     [self.recordButton setTitleColor:RCDYCOLOR(0x000000, 0xffffff) forState:UIControlStateNormal];
     self.recordButton.layer.borderWidth = 0;
     self.recordButton.layer.borderColor = [UIColor clearColor].CGColor;
@@ -235,6 +283,7 @@
     [self addSubview:self.recordButton];
     [self addSubview:self.emojiButton];
     [self addSubview:self.additionalButton];
+    [self addSubview:self.sendButton];
 }
 
 - (void)showInputTextView {
@@ -255,8 +304,11 @@
         if (self.destructMessageMode) {
             [self.emojiButton setImage:RCResourceImage(@"photo_burn") forState:UIControlStateNormal];
         } else {
-            [self.emojiButton setImage:RCResourceImage(@"inputbar_emoji")
-                              forState:UIControlStateNormal];
+//            [self.emojiButton setImage:RCResourceImage(@"inputbar_emoji")
+//                              forState:UIControlStateNormal];
+            //MARK: 融云修改 打赏图标
+            [self.emojiButton setImage:[UIImage imageNamed:AppGlobal.shared.isTraditional ? @"chat_icon_pay_coin2" :@"chat_icon_pay_coin"] forState:UIControlStateNormal];
+//            [self.emojiButton setImage:[UIImage imageNamed:@"chat_icon_pay_coin"] forState:UIControlStateNormal];
         }
     } else {
         [self.emojiButton setImage:RCResourceImage(@"inputbar_keyboard")
@@ -268,9 +320,11 @@
             setImage:RCResourceImage(self.recordButton.hidden ? @"voice_burn" : @"keyboard_burn")
             forState:UIControlStateNormal];
     } else {
-        [self.switchButton setImage:RCResourceImage(self.recordButton.hidden ? @"inputbar_voice"
-                                                                                      : @"inputbar_keyboard")
-                           forState:UIControlStateNormal];
+        [self.switchButton setImage:self.recordButton.hidden ? @"chat_icon_voice_coin".toImage : @"chat_icon_voice_coin2".toImage
+                       forState:UIControlStateNormal];
+//        [self.switchButton setImage:RCResourceImage(self.recordButton.hidden ? @"inputbar_voice"
+//                                                                                      : @"inputbar_keyboard")
+//                           forState:UIControlStateNormal];
     }
 }
 
@@ -362,107 +416,442 @@
 }
 
 - (void)setLayoutForInputContainerView:(RCChatSessionInputBarControlStyle)style {
-    self.switchButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.recordButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.emojiButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.additionalButton.translatesAutoresizingMaskIntoConstraints = NO;
-    self.inputTextView.translatesAutoresizingMaskIntoConstraints = NO;
+    CGFloat buttonWidth = 32.0;
+    CGFloat emojiBtnWidth = self.hideEmojiButton ? 0 : 32.0;
+    CGFloat spacing = 8.0;
 
-    NSDictionary *_bindingViews =
-        NSDictionaryOfVariableBindings(_switchButton, _inputTextView, _recordButton, _emojiButton, _additionalButton);
+    // 移除旧约束
+//    [self.switchButton mas_remakeConstraints:^(MASConstraintMaker *make) {}];
+//    [self.recordButton mas_remakeConstraints:^(MASConstraintMaker *make) {}];
+//    [self.emojiButton mas_remakeConstraints:^(MASConstraintMaker *make) {}];
+//    [self.additionalButton mas_remakeConstraints:^(MASConstraintMaker *make) {}];
+//    [self.inputTextView mas_remakeConstraints:^(MASConstraintMaker *make) {}];
+//    [self.sendButton mas_remakeConstraints:^(MASConstraintMaker *make) {}];
 
-    NSString *format;
+    // ===== 通用垂直布局 =====
+    [self.switchButton mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self).offset(TextViewRectY+2.5);
+        make.width.height.mas_equalTo(buttonWidth);
+    }];
 
+    [self.recordButton mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self).offset(TextViewRectY);
+//        make.top.equalTo(self).offset(6);
+        make.height.mas_equalTo(36);
+    }];
+
+    [self.emojiButton mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self).offset(TextViewRectY+2.5);
+        make.width.height.mas_equalTo(emojiBtnWidth);
+    }];
+
+    [self.additionalButton mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self).offset(TextViewRectY+2.5);
+        make.width.height.mas_equalTo(buttonWidth);
+    }];
+    
+    [self.sendButton mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.centerY.equalTo(self);
+        make.width.mas_equalTo(style == RC_CHAT_INPUT_BAR_STYLE_AI_CONTAINER ? 76 : 0);
+        make.height.mas_equalTo(style == RC_CHAT_INPUT_BAR_STYLE_AI_CONTAINER ? 38 : 0);
+    }];
+
+    // ===== 水平布局：根据 style 调整顺序 =====
     switch (style) {
-    case RC_CHAT_INPUT_BAR_STYLE_SWITCH_CONTAINER_EXTENTION:
-        format = @"H:|-8-[_switchButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_emojiButton("
-                @"EMOJIBUTTONWIDTH)]-8-[_additionalButton(BUTTONWIDTH)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_EXTENTION_CONTAINER_SWITCH:
-        format = @"H:|-8-[_additionalButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_"
-                @"emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton(BUTTONWIDTH)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_SWITCH_EXTENTION:
-        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton("
-                @"BUTTONWIDTH)]-8-[_additionalButton(BUTTONWIDTH)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_EXTENTION_SWITCH:
-        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_"
-                @"additionalButton(BUTTONWIDTH)]-8-[_switchButton(BUTTONWIDTH)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_SWITCH_CONTAINER:
-        format = @"H:|-8-[_switchButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_emojiButton("
-                @"EMOJIBUTTONWIDTH)]-8-[_additionalButton(0)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_SWITCH:
-        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton("
-                @"BUTTONWIDTH)]-8-[_additionalButton(0)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_EXTENTION_CONTAINER:
-        format = @"H:|-8-[_additionalButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_"
-                @"emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton(0)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_EXTENTION:
-        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_"
-                @"additionalButton(BUTTONWIDTH)]-8-[_switchButton(0)]-8-|";
-        break;
-    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER:
-        format = @"H:|-0-[_switchButton(0)]-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)"
-                @"]-8-[_additionalButton(0)]-8-|";
-        break;
-    default:
-        break;
+        case RC_CHAT_INPUT_BAR_STYLE_SWITCH_CONTAINER_EXTENTION: {
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_EXTENTION_CONTAINER_SWITCH: {
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.additionalButton.mas_right).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_SWITCH_EXTENTION: {
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_EXTENTION_SWITCH: {
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+            }];
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.additionalButton.mas_right).offset(spacing);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_SWITCH_CONTAINER: {
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_SWITCH: {
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_EXTENTION_CONTAINER: {
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.additionalButton.mas_right).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_EXTENTION: {
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+            }];
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.additionalButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+
+        case RC_CHAT_INPUT_BAR_STYLE_CONTAINER: {
+            [self.switchButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(0);
+                make.width.mas_equalTo(0);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+                make.right.equalTo(self).offset(-spacing);
+            }];
+            break;
+        }
+            
+        case RC_CHAT_INPUT_BAR_STYLE_AI_CONTAINER_ONLY_INPUT: {
+            //AI模式（没有发送按键）
+            [self.switchButton mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(8);
+                make.width.mas_equalTo(0);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+                make.right.equalTo(@-15);
+            }];
+//            [self.sendButton removeFromSuperview];
+            [self.sendButton mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.centerY.equalTo(self);
+                make.width.mas_equalTo(0);
+                make.height.mas_equalTo(0);
+                make.right.equalTo(self).offset(-15);
+            }];
+            break;
+        }
+            
+        case RC_CHAT_INPUT_BAR_STYLE_AI_CONTAINER: {
+            //AI模式 带发送按键
+            [self.switchButton mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self).offset(8);
+                make.width.mas_equalTo(0);
+            }];
+            [self.emojiButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.recordButton.mas_right).offset(spacing);
+            }];
+            [self.additionalButton mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.emojiButton.mas_right).offset(spacing);
+                make.width.mas_equalTo(0);
+            }];
+            [self.recordButton mas_makeConstraints:^(MASConstraintMaker *make) {
+                make.left.equalTo(self.switchButton.mas_right).offset(spacing);
+                make.right.equalTo(@-100);
+            }];
+            [self.sendButton mas_updateConstraints:^(MASConstraintMaker *make) {
+                make.centerY.equalTo(self);
+                make.width.mas_equalTo(76);
+                make.height.mas_equalTo(38);
+                make.right.equalTo(self).offset(-15);
+            }];
+            break;
+        }
+
+        default:
+            break;
     }
 
-    NSInteger emojiBtnWidth = self.hideEmojiButton ? 0 : 32;
-    [self.inputContainerSubViewConstraints
-        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:format
-                                                                    options:0
-                                                                    metrics:@{@"BUTTONWIDTH":@(32), @"EMOJIBUTTONWIDTH":@(emojiBtnWidth)}
-                                                                      views:_bindingViews]];
+    // ===== inputTextView 跟随 recordButton =====
+    [self.inputTextView mas_remakeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(self.recordButton);
+        make.bottom.equalTo(self).offset(-TextViewRectY);
+        make.left.equalTo(self.recordButton);
+        make.right.equalTo(self.recordButton);
+    }];
 
-    [self.inputContainerSubViewConstraints
-        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-8.5-[_switchButton(BUTTONWIDTH)]"
-                                                                    options:0
-                                                                    metrics:@{@"BUTTONWIDTH":@(32)}
-                                                                      views:_bindingViews]];
-    [self.inputContainerSubViewConstraints
-        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-6-[_recordButton(36)]"
-                                                                    options:0
-                                                                    metrics:nil
-                                                                      views:_bindingViews]];
-
-    [self.inputContainerSubViewConstraints
-        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-8.5-[_emojiButton(BUTTONWIDTH)]"
-                                                                    options:kNilOptions
-                                                                    metrics:@{@"BUTTONWIDTH":@(32)}
-                                                                      views:_bindingViews]];
-
-    [self.inputContainerSubViewConstraints
-        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-8.5-[_additionalButton(BUTTONWIDTH)]"
-                                                                    options:kNilOptions
-                                                                    metrics:@{@"BUTTONWIDTH":@(32)}
-                                                                      views:_bindingViews]];
-    
-    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.recordButton attribute:NSLayoutAttributeLeft relatedBy:(NSLayoutRelationEqual) toItem:self.inputTextView attribute:NSLayoutAttributeLeft multiplier:1 constant:0]]];
-    
-    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.recordButton attribute:NSLayoutAttributeRight relatedBy:(NSLayoutRelationEqual) toItem:self.inputTextView attribute:NSLayoutAttributeRight multiplier:1 constant:0]]];
-    
-    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.recordButton attribute:NSLayoutAttributeTop relatedBy:(NSLayoutRelationEqual) toItem:self.inputTextView attribute:NSLayoutAttributeTop multiplier:1 constant:0]]];
-    
-    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.inputTextView attribute:NSLayoutAttributeBottom relatedBy:(NSLayoutRelationEqual) toItem:self attribute:NSLayoutAttributeBottom multiplier:1 constant:-6]]];
-
-    [self addConstraints:self.inputContainerSubViewConstraints];
-
-    [self updateConstraintsIfNeeded];
     [self layoutIfNeeded];
 }
 
+//- (void)setLayoutForInputContainerView:(RCChatSessionInputBarControlStyle)style {
+//    self.switchButton.translatesAutoresizingMaskIntoConstraints = NO;
+//    self.recordButton.translatesAutoresizingMaskIntoConstraints = NO;
+//    self.emojiButton.translatesAutoresizingMaskIntoConstraints = NO;
+//    self.additionalButton.translatesAutoresizingMaskIntoConstraints = NO;
+//    self.inputTextView.translatesAutoresizingMaskIntoConstraints = NO;
+//
+//    NSDictionary *_bindingViews =
+//        NSDictionaryOfVariableBindings(_switchButton, _inputTextView, _recordButton, _emojiButton, _additionalButton);
+//
+//    NSString *format;
+//
+//    switch (style) {
+//    case RC_CHAT_INPUT_BAR_STYLE_SWITCH_CONTAINER_EXTENTION:
+//        format = @"H:|-8-[_switchButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_emojiButton("
+//                @"EMOJIBUTTONWIDTH)]-8-[_additionalButton(BUTTONWIDTH)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_EXTENTION_CONTAINER_SWITCH:
+//        format = @"H:|-8-[_additionalButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_"
+//                @"emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton(BUTTONWIDTH)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_SWITCH_EXTENTION:
+//        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton("
+//                @"BUTTONWIDTH)]-8-[_additionalButton(BUTTONWIDTH)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_EXTENTION_SWITCH:
+//        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_"
+//                @"additionalButton(BUTTONWIDTH)]-8-[_switchButton(BUTTONWIDTH)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_SWITCH_CONTAINER:
+//        format = @"H:|-8-[_switchButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_emojiButton("
+//                @"EMOJIBUTTONWIDTH)]-8-[_additionalButton(0)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_SWITCH:
+//        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton("
+//                @"BUTTONWIDTH)]-8-[_additionalButton(0)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_EXTENTION_CONTAINER:
+//        format = @"H:|-8-[_additionalButton(BUTTONWIDTH)]-8-[_recordButton]-8-[_"
+//                @"emojiButton(EMOJIBUTTONWIDTH)]-8-[_switchButton(0)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER_EXTENTION:
+//        format = @"H:|-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)]-8-[_"
+//                @"additionalButton(BUTTONWIDTH)]-8-[_switchButton(0)]-8-|";
+//        break;
+//    case RC_CHAT_INPUT_BAR_STYLE_CONTAINER:
+//        format = @"H:|-0-[_switchButton(0)]-8-[_recordButton]-8-[_emojiButton(EMOJIBUTTONWIDTH)"
+//                @"]-8-[_additionalButton(0)]-8-|";
+//        break;
+//    default:
+//        break;
+//    }
+//
+//    NSInteger emojiBtnWidth = self.hideEmojiButton ? 0 : 32;
+//    [self.inputContainerSubViewConstraints
+//        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:format
+//                                                                    options:0
+//                                                                    metrics:@{@"BUTTONWIDTH":@(32), @"EMOJIBUTTONWIDTH":@(emojiBtnWidth)}
+//                                                                      views:_bindingViews]];
+//
+//    [self.inputContainerSubViewConstraints
+//        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-8.5-[_switchButton(BUTTONWIDTH)]"
+//                                                                    options:0
+//                                                                    metrics:@{@"BUTTONWIDTH":@(32)}
+//                                                                      views:_bindingViews]];
+//    [self.inputContainerSubViewConstraints
+//        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-6-[_recordButton(36)]"
+//                                                                    options:0
+//                                                                    metrics:nil
+//                                                                      views:_bindingViews]];
+//
+//    [self.inputContainerSubViewConstraints
+//        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-8.5-[_emojiButton(BUTTONWIDTH)]"
+//                                                                    options:kNilOptions
+//                                                                    metrics:@{@"BUTTONWIDTH":@(32)}
+//                                                                      views:_bindingViews]];
+//
+//    [self.inputContainerSubViewConstraints
+//        addObjectsFromArray:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-8.5-[_additionalButton(BUTTONWIDTH)]"
+//                                                                    options:kNilOptions
+//                                                                    metrics:@{@"BUTTONWIDTH":@(32)}
+//                                                                      views:_bindingViews]];
+//    
+//    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.recordButton attribute:NSLayoutAttributeLeft relatedBy:(NSLayoutRelationEqual) toItem:self.inputTextView attribute:NSLayoutAttributeLeft multiplier:1 constant:0]]];
+//    
+//    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.recordButton attribute:NSLayoutAttributeRight relatedBy:(NSLayoutRelationEqual) toItem:self.inputTextView attribute:NSLayoutAttributeRight multiplier:1 constant:0]]];
+//    
+//    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.recordButton attribute:NSLayoutAttributeTop relatedBy:(NSLayoutRelationEqual) toItem:self.inputTextView attribute:NSLayoutAttributeTop multiplier:1 constant:0]]];
+//    
+//    [self.inputContainerSubViewConstraints addObjectsFromArray:@[[NSLayoutConstraint constraintWithItem:self.inputTextView attribute:NSLayoutAttributeBottom relatedBy:(NSLayoutRelationEqual) toItem:self attribute:NSLayoutAttributeBottom multiplier:1 constant:-6]]];
+//
+//    [self addConstraints:self.inputContainerSubViewConstraints];
+//
+//    [self updateConstraintsIfNeeded];
+//    [self layoutIfNeeded];
+//}
+
 #pragma mark - Getter & Setter
+///是否展示限制输入提示
+- (void)setIsShowLimitTipView:(_Bool)isShowLimitTipView {
+    _isShowLimitTipView = isShowLimitTipView;
+    //MARK: 融云修改
+    if (_isShowLimitTipView == YES) {
+        [self addSubview:self.limitTipView];
+        self.limitTipView.hidden = NO;
+//        self.limitTipView.frame = self.inputTextView.frame;
+//        self.inputTextView.hidden = YES;
+//        self.recordButton.hidden = YES;
+        
+        self.inputTextView.userInteractionEnabled = NO;
+        self.recordButton.userInteractionEnabled = NO;
+//        self.emojiButton.userInteractionEnabled = NO;
+    } else {
+        self.limitTipView.hidden = YES;
+        [self.limitTipView removeFromSuperview];
+//        self.inputTextView.hidden = NO;
+//        self.recordButton.hidden = NO;
+        
+        self.inputTextView.userInteractionEnabled = YES;
+        self.recordButton.userInteractionEnabled = YES;
+//        self.emojiButton.userInteractionEnabled = YES;
+    }
+}
+ 
+- (void)setupLimitTipText:(NSString *)tipText {
+    self.limitTipLabel.text = tipText;
+}
+
+- (UIView *)limitTipView {
+    if (!_limitTipView) {
+        _limitTipView = [[UIView alloc] initWithFrame:self.inputTextView.frame];
+        UIView *bgview = [[UIView alloc ]init];
+        bgview.backgroundColor = UIColor.color_item_background;
+        [_limitTipView addSubview:bgview];
+        [bgview mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.edges.equalTo(_limitTipView);
+        }];
+        _limitTipView.backgroundColor = UIColor.color_conversation_bg;// HEXCOLOR(0xB2B2B2);
+        _limitTipView.xCornerRadius = 40/2;
+        WEAKSELF
+        [_limitTipView addTapGestureWithAction:^{
+            if (weakSelf.limitTipViewClickAction) {
+                weakSelf.limitTipViewClickAction();
+            }
+        }];
+        UILabel *tip = [[UILabel alloc] init];
+//        tip.text = @"请使用连麦或下单与老师继续沟通";
+        tip.text = @"今日聊天条数已达上限，立即获取聊天次数";
+        tip.textColor = UIColor.color_textSubSubWhite;// UIColor.whiteColor;
+        tip.adjustsFontSizeToFitWidth = YES;
+        tip.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
+        [_limitTipView addSubview:tip];
+        [tip mas_makeConstraints:^(MASConstraintMaker *make) {
+            make.center.equalTo(_limitTipView);
+            make.left.equalTo(_limitTipView).offset(12);
+        }];
+        self.limitTipLabel = tip;
+    }
+    return _limitTipView;
+}
+
 - (RCButton *)switchButton {
     if (!_switchButton) {
         _switchButton = [[RCButton alloc] initWithFrame:CGRectZero];
-        [_switchButton setImage:RCResourceImage(@"inputbar_voice")
+//        [_switchButton setImage:RCResourceImage(@"inputbar_voice")
+//                       forState:UIControlStateNormal];
+        [_switchButton setImage:@"chat_icon_voice_coin".toImage
                        forState:UIControlStateNormal];
         [_switchButton addTarget:self
                           action:@selector(switchInputBoxOrRecord)
@@ -480,14 +869,17 @@
         UIEdgeInsets textEdge = self.inputTextView.textContainerInset;
         textEdge.left = 5;
         textEdge.right = 5;
+        // MARK: 融云修改-输入框内边距
+        textEdge.top = 10;
         _inputTextView.textContainerInset = textEdge;
         [_inputTextView setExclusiveTouch:YES];
-        [_inputTextView setTextColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0x000000) darkColor:RCMASKCOLOR(0xffffff, 0.8)]];
+        [_inputTextView setTextColor:UIColor.color_textWhite];
+//        [_inputTextView setTextColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0x000000) darkColor:RCMASKCOLOR(0xffffff, 0.8)]];
         [_inputTextView setFont:[[RCKitConfig defaultConfig].font fontOfSecondLevel]];
         [_inputTextView setReturnKeyType:UIReturnKeySend];
-        _inputTextView.backgroundColor = RCDYCOLOR(0xffffff, 0x2d2d2d);
+        _inputTextView.backgroundColor = UIColor.color_item_background;// RCDYCOLOR(0xffffff, 0x2d2d2d);
         _inputTextView.enablesReturnKeyAutomatically = YES;
-        _inputTextView.layer.cornerRadius = 8;
+        _inputTextView.layer.cornerRadius = 40/2;
         _inputTextView.layer.masksToBounds = YES;
         [_inputTextView setAccessibilityLabel:@"chat_input_textView"];
     }
@@ -499,12 +891,17 @@
         _recordButton = [[RCButton alloc] initWithFrame:CGRectZero];
         [_recordButton setExclusiveTouch:YES];
         [_recordButton setHidden:YES];
-        [_recordButton setTitle:RCLocalizedString(@"hold_to_talk_title") forState:UIControlStateNormal];
-        _recordButton.titleLabel.font = [[RCKitConfig defaultConfig].font fontOfGuideLevel];
+        //MARK: 融云修改
+        [_recordButton setTitle:@"按住说话" forState:UIControlStateNormal];
+        _recordButton.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+//        [_recordButton setTitle:RCLocalizedString(@"hold_to_talk_title") forState:UIControlStateNormal];
+//        _recordButton.titleLabel.font = [[RCKitConfig defaultConfig].font fontOfGuideLevel];
         [_recordButton setTitle:RCLocalizedString(@"release_to_send_title")
                        forState:UIControlStateHighlighted];
-        [_recordButton setTitleColor:RCDYCOLOR(0x000000, 0xffffff) forState:UIControlStateNormal];
-        _recordButton.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
+        [_recordButton setTitleColor:UIColor.color_keyword forState:UIControlStateNormal];
+//        [_recordButton setTitleColor:RCDYCOLOR(0x000000, 0xffffff) forState:UIControlStateNormal];
+        _recordButton.backgroundColor = UIColor.color_item_background2;
+//        _recordButton.backgroundColor = RCDYCOLOR(0xffffff,0x2d2d2d);
         [_recordButton addTarget:self
                           action:@selector(voiceRecordButtonTouchDown:)
                 forControlEvents:UIControlEventTouchDown];
@@ -523,7 +920,7 @@
         [_recordButton addTarget:self
                           action:@selector(voiceRecordButtonTouchCancel:)
                 forControlEvents:UIControlEventTouchCancel];
-        _recordButton.layer.cornerRadius = 8;
+        _recordButton.layer.cornerRadius = 40/2;
         _recordButton.layer.masksToBounds = YES;
     }
     return _recordButton;
@@ -532,7 +929,10 @@
 - (RCButton *)emojiButton {
     if (!_emojiButton) {
         _emojiButton = [[RCButton alloc] initWithFrame:CGRectZero];
-        [_emojiButton setImage:RCResourceImage(@"inputbar_emoji") forState:UIControlStateNormal];
+//        [_emojiButton setImage:RCResourceImage(@"inputbar_emoji") forState:UIControlStateNormal];
+        //MARK: 融云修改  打赏图标
+        [_emojiButton setImage:[UIImage imageNamed:AppGlobal.shared.isTraditional ? @"chat_icon_pay_coin2" :@"chat_icon_pay_coin"] forState:UIControlStateNormal];
+//        [_emojiButton setImage:[UIImage imageNamed:@"chat_icon_pay_coin"] forState:UIControlStateNormal];
         [_emojiButton setExclusiveTouch:YES];
         [_emojiButton addTarget:self action:@selector(didTouchEmojiDown:) forControlEvents:UIControlEventTouchUpInside];
         _emojiButton.hidden = self.hideEmojiButton;
@@ -543,7 +943,7 @@
 - (RCButton *)additionalButton {
     if (!_additionalButton) {
         _additionalButton = [[RCButton alloc] initWithFrame:CGRectZero];
-        [_additionalButton setImage:RCResourceImage(@"inputbar_add")
+        [_additionalButton setImage:@"chat_toolbar_inputbar_add".toImage//RCResourceImage(@"inputbar_add")
                            forState:UIControlStateNormal];
         [_additionalButton setExclusiveTouch:YES];
         [_additionalButton addTarget:self
@@ -551,6 +951,21 @@
                     forControlEvents:UIControlEventTouchUpInside];
     }
     return _additionalButton;
+}
+
+- (UIButton *)sendButton {
+    if (!_sendButton) {
+        _sendButton = [[UIButton alloc] initWithFrame:CGRectZero];
+//        _sendButton = [[RCButton alloc] initWithFrame:CGRectZero];
+        _sendButton.backgroundColor = UIColor.color_blackButton;
+        _sendButton.titleLabel.font = [UIFont systemFontOfSize:13];
+        _sendButton.layer.cornerRadius = 38/2;
+        _sendButton.layer.masksToBounds = YES;
+        [_sendButton setTitle:@"发送" forState:UIControlStateNormal];
+        [_sendButton setTitleColor:UIColor.color_textWhite forState:UIControlStateNormal];
+        [_sendButton addTarget:self action:@selector(didTouchSendButtonDown:) forControlEvents:UIControlEventTouchUpInside];
+    }
+    return _sendButton;
 }
 
 - (NSMutableArray *)inputContainerSubViewConstraints {

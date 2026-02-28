@@ -41,9 +41,9 @@
 - (void)initCellLayout {
     self.selectionStyle = UITableViewCellSelectionStyleNone;
     self.selectedBackgroundView = [[UIView alloc] initWithFrame:self.frame];
-    self.selectedBackgroundView.backgroundColor =
-        [RCKitUtility generateDynamicColor:HEXCOLOR(0xf5f5f5)
-                                 darkColor:[HEXCOLOR(0x1c1c1e) colorWithAlphaComponent:0.8]];
+//    self.selectedBackgroundView.backgroundColor = [RCKitUtility generateDynamicColor:HEXCOLOR(0xf5f5f5)
+//                                 darkColor:[HEXCOLOR(0x1c1c1e) colorWithAlphaComponent:0.8]];
+    self.selectedBackgroundView.backgroundColor = UIColor.color_item_background;
 
     [self.contentView addSubview:self.headerView];
     [self.contentView addSubview:self.conversationTitle];
@@ -51,6 +51,8 @@
     [self.contentView addSubview:self.messageCreatedTimeLabel];
     [self.contentView addSubview:self.detailContentView];
     [self.contentView addSubview:self.statusView];
+    [self.contentView addSubview:self.onlineView];
+    [self.contentView addSubview:self.onlinePointView];
     self.statusView.conversationNotificationStatusView.hidden = YES;
     [self addSubViewConstraints];
 }
@@ -86,100 +88,82 @@
     [self.conversationTitle setContentCompressionResistancePriority:UILayoutPriorityDefaultLow
                                                             forAxis:UILayoutConstraintAxisHorizontal];
     [self.conversationTitle setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    // fix: rce "部门"标签视图与时间视图重叠
-    NSDictionary *cellSubViews =
-        NSDictionaryOfVariableBindings(_headerView, _conversationTitle, _messageCreatedTimeLabel, _detailContentView,
-                                       _statusView, _conversationTagView);
-    [self.contentView
-        addConstraints:[NSLayoutConstraint
-                           constraintsWithVisualFormat:@"H:|-12-[_headerView(width)]-12-"
-                                                       @"[_conversationTitle]-5-[_conversationTagView(50)]-5-"
-                                                       @"[_messageCreatedTimeLabel(>=80)]-12-|"
-                                               options:0
-                                               metrics:@{
-                                                   @"width" : @(RCKitConfigCenter.ui.globalConversationPortraitSize.width)
-                                               }
-                                                 views:cellSubViews]];
-    [self.contentView
-        addConstraints:[NSLayoutConstraint
-                           constraintsWithVisualFormat:@"V:[_headerView(height)]"
-                                               options:0
-                                               metrics:@{
-                                                   @"height" :
-                                                       @(RCKitConfigCenter.ui.globalConversationPortraitSize.height)
-                                               }
-                                                 views:cellSubViews]];
+
+    CGFloat avatarWidth = RCKitConfigCenter.ui.globalConversationPortraitSize.width;
+    CGFloat avatarHeight = RCKitConfigCenter.ui.globalConversationPortraitSize.height;
     
-    [self.contentView
-        addConstraints:[NSLayoutConstraint
-                           constraintsWithVisualFormat:@"V:[_conversationTitle(21)]"
-                                               options:0
-                                               metrics:nil
-                                                 views:cellSubViews]];
-
-    [self.contentView
-        addConstraints:[NSLayoutConstraint
-                           constraintsWithVisualFormat:@"V:[_conversationTagView(21)]"
-                                               options:0
-                                               metrics:nil
-                                                 views:cellSubViews]];
-    [self.contentView addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:@"V:|-16-[_messageCreatedTimeLabel]"
-                                                                             options:0
-                                                                             metrics:nil
-                                                                               views:cellSubViews]];
-    [self.contentView
-        addConstraints:[NSLayoutConstraint constraintsWithVisualFormat:
-                                               @"H:[_headerView]-12-[_detailContentView]-(>=0)-[_statusView(55)]-5-|"
-                                                               options:0
-                                                               metrics:nil
-                                                                 views:cellSubViews]];
-    [self.contentView addConstraint:[NSLayoutConstraint constraintWithItem:self.statusView
-                                                                 attribute:NSLayoutAttributeCenterY
-                                                                 relatedBy:NSLayoutRelationEqual
-                                                                    toItem:self.detailContentView
-                                                                 attribute:NSLayoutAttributeCenterY
-                                                                multiplier:1
-                                                                  constant:0]];
-    [self.contentView addConstraint:[NSLayoutConstraint constraintWithItem:self.conversationTagView
-                                                                 attribute:NSLayoutAttributeCenterY
-                                                                 relatedBy:NSLayoutRelationEqual
-                                                                    toItem:self.conversationTitle
-                                                                 attribute:NSLayoutAttributeCenterY
-                                                                multiplier:1
-                                                                  constant:0]];
+    UIView *contentView = self.contentView;
     
-    [self.contentView addConstraint:[NSLayoutConstraint constraintWithItem:self.headerView
-                                                                 attribute:NSLayoutAttributeBottom
-                                                                 relatedBy:NSLayoutRelationEqual
-                                                                    toItem:self.detailContentView
-                                                                 attribute:NSLayoutAttributeBottom
-                                                                multiplier:1
-                                                                  constant:0]];
-
-    [self.contentView addConstraint:[NSLayoutConstraint constraintWithItem:self.conversationTitle
-                                                                 attribute:NSLayoutAttributeTop
-                                                                 relatedBy:NSLayoutRelationEqual
-                                                                    toItem:self.messageCreatedTimeLabel
-                                                                 attribute:NSLayoutAttributeTop
-                                                                multiplier:1
-                                                                  constant:0]];
-
-    [self.contentView addConstraint:[NSLayoutConstraint constraintWithItem:_headerView
-                                                                 attribute:NSLayoutAttributeCenterY
-                                                                 relatedBy:NSLayoutRelationEqual
-                                                                    toItem:self.contentView
-                                                                 attribute:NSLayoutAttributeCenterY
-                                                                multiplier:1
-                                                                  constant:0]];
-
-    [self setNeedsUpdateConstraints];
+    // HeaderView
+    [self.headerView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(contentView).offset(12);
+        make.centerY.equalTo(contentView);
+        make.width.mas_equalTo(avatarWidth);
+        make.height.mas_equalTo(avatarHeight);
+    }];
+    
+    // Message Time Label
+    [self.messageCreatedTimeLabel mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.top.equalTo(contentView).offset(16);
+        make.right.equalTo(contentView).offset(-12);
+        make.width.greaterThanOrEqualTo(@80);
+    }];
+    
+    // Conversation Title
+    [self.conversationTitle mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(self.headerView.mas_right).offset(12);
+        make.centerY.equalTo(self.conversationTagView);
+        make.top.equalTo(self.messageCreatedTimeLabel); // 与时间顶部对齐
+    }];
+    
+    // Conversation Tag
+    [self.conversationTagView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(self.conversationTitle.mas_right).offset(5);
+        make.width.mas_equalTo(50);
+        make.height.mas_equalTo(21);
+        make.centerY.equalTo(self.conversationTitle);
+    }];
+    
+    // Detail Content + StatusView
+    [self.detailContentView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(self.headerView.mas_right).offset(12);
+        make.right.lessThanOrEqualTo(self.statusView.mas_left).offset(-5);
+        make.top.greaterThanOrEqualTo(self.conversationTitle.mas_bottom).offset(8);
+    }];
+    
+    [self.statusView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.centerY.equalTo(self.detailContentView);
+        make.right.equalTo(contentView).offset(-5);
+        make.width.mas_equalTo(55);
+    }];
+    
+    // headerView 底部 == detailContentView 底部
+    [self.headerView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.bottom.equalTo(self.detailContentView);
+    }];
+    
+    [self.onlineView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(self.headerView).offset(-1);
+        make.bottom.equalTo(self.headerView).offset(0.5);
+        make.width.equalTo(@32);
+        make.height.equalTo(@16);
+    }]; 
+    
+    [self.onlinePointView mas_makeConstraints:^(MASConstraintMaker *make) {
+        make.left.equalTo(self.headerView).offset(avatarWidth-9);
+        make.bottom.equalTo(self.headerView).offset(0.5);
+        make.width.equalTo(@9);
+        make.height.equalTo(@9);
+    }];
 }
 
 #pragma mark - Model处理&显示
 - (void)setDataModel:(RCConversationModel *)model {
     [self resetDefaultLayout:model];
     [super setDataModel:model];
-    self.backgroundColor = self.model.isTop ? self.topCellBackgroundColor : self.cellBackgroundColor;
+//    self.backgroundColor = self.model.isTop ? self.topCellBackgroundColor : self.cellBackgroundColor;
+    //MARK: 融云修改
+    self.backgroundColor = self.cellBackgroundColor;
 
     if (model.conversationModelType == RC_CONVERSATION_MODEL_TYPE_NORMAL) {
         [self p_displayNormal:model];
@@ -188,8 +172,11 @@
     } else if (model.conversationModelType == RC_CONVERSATION_MODEL_TYPE_PUBLIC_SERVICE) {
         [self p_displayPublicService:model];
     }
-
+    
+    ///MARK: 设置角标
     [self.headerView updateBubbleUnreadNumber:(int)model.unreadMessageCount];
+    [self notificationSystemUpdate:model];
+    
     if (model.sentTime > 0) {
         self.messageCreatedTimeLabel.text = [RCKitUtility convertConversationTime:model.sentTime / 1000];
     } else if (model.operationTime > 0) {
@@ -503,9 +490,20 @@
             } else if (updateInfo.updateType == RCConversationCell_SentStatus_Update) {
                 [self.statusView updateReadStatus:self.model];
             } else if (updateInfo.updateType == RCConversationCell_UnreadCount_Update) {
+                ///MARK: 设置角标
                 [self.headerView updateBubbleUnreadNumber:(int)self.model.unreadMessageCount];
+                [self notificationSystemUpdate:self.model];
             }
         });
+    }
+}
+
+- (void)notificationSystemUpdate:(RCConversationModel *)model {
+    if (model.conversationType == ConversationType_SYSTEM) {
+        [NSNotificationCenter.defaultCenter postNotificationName:NotificationImSystemUnreadUpdate object:@{
+            @"targetId": model.targetId,
+            @"count": @(model.unreadMessageCount),
+        }];
     }
 }
 
@@ -555,7 +553,8 @@
         _conversationTitle.translatesAutoresizingMaskIntoConstraints = NO;
         _conversationTitle.backgroundColor = [UIColor clearColor];
         _conversationTitle.font = [[RCKitConfig defaultConfig].font fontOfSecondLevel];
-        _conversationTitle.textColor = [RCKitUtility generateDynamicColor:HEXCOLOR(0x111f2c) darkColor:[HEXCOLOR(0xffffff) colorWithAlphaComponent:0.9]];
+        _conversationTitle.textColor = UIColor.color_textWhite;
+//        _conversationTitle.textColor = [RCKitUtility generateDynamicColor:HEXCOLOR(0x111f2c) darkColor:[HEXCOLOR(0xffffff) colorWithAlphaComponent:0.9]];
     }
     return _conversationTitle;
 }
@@ -575,7 +574,8 @@
         _messageCreatedTimeLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _messageCreatedTimeLabel.backgroundColor = [UIColor clearColor];
         _messageCreatedTimeLabel.font = [[RCKitConfig defaultConfig].font fontOfGuideLevel];
-        _messageCreatedTimeLabel.textColor = RCDYCOLOR(0xC7CbCe, 0x3c3c3c);
+        _messageCreatedTimeLabel.textColor = UIColor.color_textSubWhite;
+//        _messageCreatedTimeLabel.textColor = RCDYCOLOR(0xC7CbCe, 0x3c3c3c);
         BOOL isRTL = [RCSemanticContext isRTL];
         _messageCreatedTimeLabel.textAlignment = isRTL ? NSTextAlignmentLeft : NSTextAlignmentRight;
         _messageCreatedTimeLabel.accessibilityLabel = @"messageCreatedTimeLabel";
@@ -672,4 +672,37 @@
 - (BOOL)isShowNotificationNumber {
     return self.headerView.bubbleView.isShowNotificationNumber;
 }
+
+
+- (UIView *)onlineView {
+    if (!_onlineView) {
+        UIView *view = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 32, 16)];
+        view.xCornerRadius = 8;
+        view.backgroundColor = UIColor.color_alert_background;
+        UIView *point = [[UIView alloc] initWithFrame:CGRectMake(2, 5, 6, 6)];
+        point.xCornerRadius = 3;
+        point.backgroundColor = UIColor.color_online;
+        [view addSubview:point];
+        UILabel *label = [[UILabel alloc] initWithFrame:CGRectMake(10, 0, 32-10, 16)];
+        label.font = [UIFont systemFontOfSize:10];
+        label.text = @"在线";
+        label.textAlignment = NSTextAlignmentLeft;
+        label.textColor = UIColor.color_textWhite;
+        [view addSubview:label];
+        view.hidden = YES;
+        _onlineView = view;
+    }
+    return _onlineView;
+}
+
+- (UIView *)onlinePointView {
+    if (!_onlinePointView) {
+        UIView *view = [[UIView alloc]initWithFrame:CGRectMake(0, 0, 9, 9)];
+        view.backgroundColor = UIColor.color_online;
+        view.xCornerRadius = 9/2;
+        _onlinePointView = view;
+    }
+    return _onlinePointView;
+}
+
 @end

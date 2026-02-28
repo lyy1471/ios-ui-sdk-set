@@ -28,7 +28,8 @@
 //单个cell的高度是70（RCPlaginBoardCellSize）*2 + 上下padding的高度14*2 ＋
 //上下两个图标之间的padding
 #define Height_EmojBoardView 223.5f
-#define Height_PluginBoardView 223.5f
+#define Height_PluginBoardView 180.0f
+//#define Height_PluginBoardView 223.5f
 #define Height_CommonPhrasesView 223.5f
 #define RC_CommonPhrasesView_Height 38
 
@@ -100,7 +101,7 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
 }
 
 - (void)rcinit {
-    self.backgroundColor = RCDYCOLOR(0xF5F6F9, 0x1c1c1c);
+    self.backgroundColor = UIColor.color_conversation_bg;// RCDYCOLOR(0xF5F6F9, 0x1c1c1c);
     self.keyboardFrame = CGRectZero;
     self.isNew = 0;
     [self addBottomAreaView];
@@ -319,7 +320,10 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
         (self.currentBottomBarStatus == KBottomBarKeyboardStatus ||
          (self.currentBottomBarStatus == KBottomBarDefaultStatus && _isNew == 0) ||
          self.currentBottomBarStatus == KBottomBarDestructStatus)) {
-        [self changeTextViewHeight:self.inputTextView.text];
+        __weak typeof(self) weakSelf = self;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [weakSelf changeTextViewHeight:weakSelf.inputTextView.text];
+        });
     }
     _isNew = 1;
 }
@@ -414,6 +418,10 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
 }
 
 - (void)inputContainerViewEmojiButtonClicked:(RCInputContainerView *)inputContainerView {
+    if ([self.delegate respondsToSelector:@selector(emojiViewDidTouched:)]) {
+        [self.delegate emojiViewDidTouched:inputContainerView];
+        return;
+    }
     if (self.destructMessageMode) {
         [self openDestructAlbum];
         return;
@@ -478,6 +486,13 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
 - (void)inputTextViewDidChange:(UITextView *)inputTextView {
     if ([self.delegate respondsToSelector:@selector(inputTextViewDidChange:)]) {
         [self.delegate inputTextViewDidChange:inputTextView];
+    }
+}
+
+///发送消息（仅限AI模式）
+- (void)inputTextViewDid:(UITextView *)inputTextView {
+    if ([self.delegate respondsToSelector:@selector(inputTextViewDidSend:)]) {
+        [self.delegate inputTextViewDidSend:inputTextView];
     }
 }
 
@@ -740,6 +755,8 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
             [UIView animateWithDuration:animationDuration delay:0.0 options:animationCurveOption animations:^{
                 self.keyboardFrame = keyboardEndFrame;
                 [self animationLayoutBottomBarWithStatus:KBottomBarKeyboardStatus animated:NO];
+//                [self layoutIfNeeded];
+//                [self.superview layoutIfNeeded];
             }completion:^(BOOL finished){
                 
             }];
@@ -775,6 +792,7 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
     DebugLog(@"%s", __FUNCTION__);
     if (self.currentBottomBarStatus == KBottomBarKeyboardStatus) {
         [self animationLayoutBottomBarWithStatus:KBottomBarDefaultStatus animated:NO];
+//        [self.superview layoutIfNeeded];
     }
 }
 
@@ -1113,8 +1131,12 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
         [UIView setAnimationDelegate:self];
         [self layoutBottomBarWithStatus:bottomBarStatus];
         [UIView commitAnimations];
+        [UIView animateWithDuration:0.2 animations:^{
+            [self.superview layoutIfNeeded];
+        }];
     } else {
         [self layoutBottomBarWithStatus:bottomBarStatus];
+        [self.superview layoutIfNeeded];
     }
 }
 
@@ -1379,16 +1401,20 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
         _pluginBoardView = [[RCPluginBoardView alloc]
             initWithFrame:CGRectMake(0, [self getBoardViewBottomOriginY], self.containerView.bounds.size.width,
                                      Height_PluginBoardView)];
-
+    
+//        _pluginBoardView = [[RCPluginBoardView alloc]
+//            initWithFrame:CGRectMake(15, [self getBoardViewBottomOriginY], self.containerView.bounds.size.width - 30,
+//                                     Height_PluginBoardView)];
+        //MARK: 融云修改
         //添加底部多功能栏功能，可以根据需求自定义
-        [_pluginBoardView insertItem:RCResourceImage(@"plugin_item_picture")
-                    highlightedImage:RCResourceImage(@"plugin_item_picture_highlighted")
+        [_pluginBoardView insertItem:[UIImage imageNamed:@"chat_toolbar_pic"]//RCResourceImage(@"plugin_item_picture")
+                    highlightedImage:[UIImage imageNamed:@"chat_toolbar_pic"]//RCResourceImage(@"plugin_item_picture_highlighted")
                                title:RCLocalizedString(@"Photos")
                              atIndex:0
                                  tag:PLUGIN_BOARD_ITEM_ALBUM_TAG];
         
-        [_pluginBoardView insertItem:RCResourceImage(@"plugin_item_camera")
-                    highlightedImage:RCResourceImage(@"plugin_item_camera_highlighted")
+        [_pluginBoardView insertItem:[UIImage imageNamed:@"chat_toolbar_camera"]//RCResourceImage(@"plugin_item_camera")
+                    highlightedImage:[UIImage imageNamed:@"chat_toolbar_camera"]//RCResourceImage(@"plugin_item_camera_highlighted")
                                title:RCLocalizedString(@"Camera")
                              atIndex:1
                                  tag:PLUGIN_BOARD_ITEM_CAMERA_TAG];
@@ -1569,7 +1595,8 @@ NSString *const RCKitKeyboardWillShowNotification = @"RCKitKeyboardWillShowNotif
     if (bottom > 0) {
         UIView * bottomAreaView= [[UIView alloc] initWithFrame:CGRectMake(0, self.containerView.bounds.size.height - bottom,
                                                                           self.containerView.bounds.size.width, bottom)];
-        bottomAreaView.backgroundColor = RCDYCOLOR(0xF8F8F8, 0x0b0b0c);
+//        bottomAreaView.backgroundColor = RCDYCOLOR(0xF8F8F8, 0x0b0b0c);
+        bottomAreaView.backgroundColor = HEXCOLOR(0xF1F1F1);
         self.safeAreaView = bottomAreaView;
         [self.containerView addSubview:bottomAreaView];
     }

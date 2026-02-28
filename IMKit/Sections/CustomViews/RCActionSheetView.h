@@ -17,4 +17,3 @@
               selectedBlock:(void (^)(NSInteger index))selectedBlock
                 cancelBlock:(void (^)(void))cancelBlock;
 @end
-

@@ -48,7 +48,8 @@
         [[RCMessageBubbleTipView alloc] initWithParentView:self
                                                  alignment:RC_MESSAGE_BUBBLE_TIP_VIEW_ALIGNMENT_TOP_RIGHT];
     }
-    self.bubbleView.bubbleTipBackgroundColor = HEXCOLOR(0xf43530);
+//    self.bubbleView.bubbleTipBackgroundColor = HEXCOLOR(0xf43530);
+    self.bubbleView.bubbleTipBackgroundColor = HEXCOLOR(0xFA502F);
     
     [self addSubviewConstraints];
 }
@@ -147,7 +148,7 @@
     if(!_headerImageView) {
         _headerImageView = [[RCloudImageView alloc] initWithFrame:self.frame];
         _headerImageView.translatesAutoresizingMaskIntoConstraints = NO;
-        _headerImageView.layer.cornerRadius = 4;
+        _headerImageView.layer.cornerRadius = 10;
         _headerImageView.layer.masksToBounds = YES;
         _headerImageView.image = nil;
         _headerImageView.placeholderImage = RCResourceImage(@"default_portrait");

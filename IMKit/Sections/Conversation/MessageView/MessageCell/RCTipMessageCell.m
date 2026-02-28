@@ -13,6 +13,16 @@
 #import "RCReeditMessageManager.h"
 #import "RCKitConfig.h"
 #import <RongDiscussion/RongDiscussion.h>
+  
+@implementation TipExtra
++ (NSDictionary<NSString *,id> *)modelContainerPropertyGenericClass{
+    return @{@"args" : [TipExtraItem class]};
+}
+@end
+@implementation TipExtraItem
+@end
+ 
+
 @interface RCTipMessageCell () <RCAttributedLabelDelegate>
 
 @property (nonatomic, strong) NSMutableSet *relatedUserIdList;
@@ -57,6 +67,45 @@
                                                    targetId:model.targetId
                                            conversationType:model.conversationType
                                                isAllMessage:YES];
+    //MARK: 融云修改 - 通知消息
+    if (content.extra != nil && content.extra.length > 5) {
+        TipExtra *extra = [TipExtra yy_modelWithJSON:content.extra];
+//            textColor:
+//            1 -> #B2B2B2
+//            2 -> #B47F34
+//
+//            textSize:(已web为例，具体参考设计稿，目前就2种)
+//            1 -> 22px
+//            2 -> 28px
+        if (extra != nil && extra.textColor > 0) {
+            @try {
+                NSString *_text = self.tipMessageLabel.text; 
+                for (TipExtraItem *item in extra.args) {
+                    NSRange range = [_text rangeOfString:@"%s"];
+                    if (range.location != NSNotFound) {
+                        _text = [_text stringByReplacingCharactersInRange:range withString:item.message];
+                    }
+                }
+                 
+                NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:_text];
+                [attributedString addAttribute:NSForegroundColorAttributeName value:extra.textColor == 1 ? HEXCOLOR(0xB2B2B2) :HEXCOLOR(0xB47F34) range:NSMakeRange(0, _text.length)];
+                for (TipExtraItem *item in extra.args) {
+                    NSRange range = [_text rangeOfString:item.message];
+                    if (range.location != NSNotFound) {
+                        [attributedString addAttribute:NSForegroundColorAttributeName value:item.textColor == 1 ? HEXCOLOR(0xB2B2B2) :HEXCOLOR(0xB47F34) range:range];
+                    }
+                }
+                self.tipMessageLabel.attributedText = attributedString;
+            } @catch(NSException *except) {
+                self.tipMessageLabel.text = [RCKitUtility formatMessage:content
+                                                               targetId:model.targetId
+                                                       conversationType:model.conversationType
+                                                           isAllMessage:YES];
+                
+            }
+        }
+    }
+    
     CGSize labelSize = [RCTipMessageCell getTipLabelSize:model];
     
     if ([content isMemberOfClass:[RCRecallNotificationMessage class]] && [self canReeditMessage]) {
@@ -220,9 +269,10 @@
 - (RCTipLabel *)tipMessageLabel{
     if (!_tipMessageLabel) {
         _tipMessageLabel = [RCTipLabel greyTipLabel];
-        _tipMessageLabel.backgroundColor =
-            [RCKitUtility generateDynamicColor:HEXCOLOR(0xc9c9c9) darkColor:HEXCOLOR(0x232323)];
-        _tipMessageLabel.textColor = RCDYCOLOR(0xffffff, 0x707070);
+        _tipMessageLabel.backgroundColor = UIColor.clearColor;
+        _tipMessageLabel.textColor = HEXCOLOR(0xB2B2B2);
+//        _tipMessageLabel.backgroundColor = [RCKitUtility generateDynamicColor:HEXCOLOR(0xc9c9c9) darkColor:HEXCOLOR(0x232323)];
+//        _tipMessageLabel.textColor = RCDYCOLOR(0xffffff, 0x707070);
         _tipMessageLabel.delegate = self;
         _tipMessageLabel.userInteractionEnabled = YES;
         _tipMessageLabel.marginInsets = UIEdgeInsetsMake(0.5f, 0.5f, 0.5f, 0.5f);

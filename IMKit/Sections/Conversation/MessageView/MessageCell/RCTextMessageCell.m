@@ -21,12 +21,18 @@
 #define DESTRUCT_TEXT_ICON_WIDTH 13
 #define DESTRUCT_TEXT_ICON_HEIGHT 28
 
+#import "MessageTypeExtra.h"
+#import "MessageQuestionOrderConfirm.h"
+
 @interface RCTextMessageCell ()
 @property (nonatomic, strong) RCBaseButton *acceptBtn;
 @property (nonatomic, strong) RCBaseButton *rejectBtn;
 @property (nonatomic, strong) UIView *separateLine;
 @property (nonatomic, strong) RCBaseImageView *destructTextImage;
 @property (nonatomic, strong) UILabel *tipLablel;
+
+@property (nonatomic, strong) MessageQuestionOrderConfirm *questionView;
+
 @end
 
 @implementation RCTextMessageCell
@@ -55,12 +61,48 @@
          referenceExtraHeight:(CGFloat)extraHeight {
     CGFloat __messagecontentview_height = [self getMessageContentHeight:model];
     __messagecontentview_height += extraHeight;
-
+    
+    //MARK: 融云修改，语音的高度
+    if ([NSString isNotEmpty:model.content.extra]) {
+        //MARK:  融云，有附加字段的情况
+        MessageTypeExtra *extraModel = [MessageTypeExtra yy_modelWithJSON:model.content.extra];
+        if ([extraModel.contentType isEqualToString:@"QuestionOrderConfirm"]) {
+            //MARK:  融云，回答问题的消息
+            MessageTypeQuestionConfirmModel *modelQuestion = [MessageTypeQuestionConfirmModel yy_modelWithJSON:extraModel.content];
+            if (modelQuestion.questionOrderInfo != nil) {
+                CGSize questionSize = [MessageQuestionOrderConfirm getContentSizeFromTeacher:modelQuestion];
+                if (questionSize.height > 0) {
+                    model.questionSize = questionSize;
+                }
+                return CGSizeMake(collectionViewWidth, __messagecontentview_height + questionSize.height + 10);
+            }
+//            if (modelQuestion.questionOrderInfo != nil && modelQuestion.questionOrderInfo.tarots != nil) {
+//                //智慧卡
+//                CGSize questionSize = [MessageQuestionOrderConfirm getContentSizeFromTeacher:modelQuestion];
+//                model.questionSize = questionSize;
+//                return CGSizeMake(collectionViewWidth, __messagecontentview_height + questionSize.height + 10);
+//            } else if (modelQuestion.questionOrderInfo != nil && modelQuestion.questionOrderInfo.astrologyDice != nil) {
+//                //骰子
+//                CGSize questionSize = [MessageQuestionOrderConfirm getContentSizeFromTeacher:modelQuestion];
+//                model.questionSize = questionSize;
+//                return CGSizeMake(collectionViewWidth, __messagecontentview_height + questionSize.height + 10);
+//            }
+        }
+    }
     return CGSizeMake(collectionViewWidth, __messagecontentview_height);
 }
 
 - (void)setDataModel:(RCMessageModel *)model {
     [super setDataModel:model];
+    
+    //MARK: 融云修改，语音的高度
+    if ([NSString isNotEmpty:model.content.extra]) {
+        MessageTypeExtra *extraModel = [MessageTypeExtra yy_modelWithJSON:model.content.extra];
+        if ([extraModel.contentType isEqualToString:@"QuestionOrderConfirm"]) {
+            MessageTypeQuestionConfirmModel *modelQuestion = [MessageTypeQuestionConfirmModel yy_modelWithJSON:extraModel.content];
+            self.model.modelQuestion = modelQuestion;
+        }
+    }
     [self setAutoLayout];
 }
 
@@ -144,7 +186,7 @@
     if (bubbleWidth >= maxWidth) {
         bubbleWidth = maxWidth;
     }
-    
+    //这个目前忽略掉
     [self setCSEvaUILayout:bubbleWidth bubbleHeight:bubbleHeight];
 
     self.messageContentView.contentSize = CGSizeMake(bubbleWidth, bubbleHeight);
@@ -156,15 +198,19 @@
         self.destructTextImage.hidden = NO;
     }
     
+    [self.textLabel setTextColor:UIColor.color_textWhite];
     if (self.model.messageDirection == MessageDirection_RECEIVE) {
-        [self.textLabel setTextColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0x262626) darkColor:RCMASKCOLOR(0xffffff, 0.8)]];
+        [self.textLabel setTextColor:UIColor.color_textWhite];
+//        [self.textLabel setTextColor:[RCKitUtility generateDynamicColor:HEXCOLOR(0x2C2C2C) darkColor:RCMASKCOLOR(0xffffff, 0.8)]];
         if ([RCKitUtility isRTL] && !self.destructTextImage.hidden) {
             self.textLabel.frame =  CGRectMake(DESTRUCT_TEXT_ICON_WIDTH / 2 + DESTRUCT_TEXT_ICON_WIDTH + TEXT_SPACE_LEFT, (bubbleHeight - labelSize.height) / 2, labelSize.width, labelSize.height);
         } else {
             self.textLabel.frame =  CGRectMake(TEXT_SPACE_LEFT, (bubbleHeight - labelSize.height) / 2, labelSize.width, labelSize.height);
         }
     } else {
-        [self.textLabel setTextColor:RCDYCOLOR(0x262626, 0x040A0F)];
+//        [self.textLabel setTextColor:RCDYCOLOR(0x262626, 0x040A0F)];
+//        [self.textLabel setTextColor:HEXCOLOR(0x2C2C2C)];
+        [self.textLabel setTextColor:UIColor.color_textWhite];
         self.textLabel.frame =  CGRectMake(TEXT_SPACE_LEFT, (bubbleHeight - labelSize.height) / 2, labelSize.width, labelSize.height);
     }
     
@@ -175,6 +221,20 @@
     }else{
         DebugLog(@"[RongIMKit]: RCMessageModel.content is NOT RCTextMessage object");
     }
+    
+    //MARK: 融云修改,添加智慧卡问题等
+    if (self.model.modelQuestion != nil && self.model.questionSize.height != 0) {
+        //MARK:  融云修改
+        CGSize questionSize = self.model.questionSize;
+        self.questionView.frame = CGRectMake(self.messageContentView.pp_left+3, self.messageContentView.pp_bottom + 10, questionSize.width, questionSize.height);
+        [self.baseContentView addSubview:self.questionView];
+        [self.questionView setupWithModel:self.model.modelQuestion isFromTeacher:YES];
+        self.questionView.backgroundColor = self.model.messageDirection == MessageDirection_SEND ? UIColor.color_4F3F83 : UIColor.color_3B3940;
+       self.messageContentView.contentSize =  self.messageContentView.contentSize;
+    } else {
+        [self.questionView removeFromSuperview];
+    }
+
 }
 
 - (NSDictionary *)attributeDictionary {
@@ -286,7 +346,8 @@
         textMessageSize.width += 20;
     } else {
         textMessageSize = [RCKitUtility getTextDrawingSize:textMessage.content
-                                                       font:[[RCKitConfig defaultConfig].font fontOfSecondLevel]
+                                                       font:[UIFont fontPFSCWithSize:15]
+//                                                      font:[[RCKitConfig defaultConfig].font fontOfSecondLevel]
                                             constrainedSize:CGSizeMake(textMaxWidth, 80000)];
     }
     if (textMessageSize.width > textMaxWidth) {
@@ -300,7 +361,8 @@
 - (RCAttributedLabel *)textLabel{
     if (!_textLabel) {
         _textLabel = [[RCAttributedLabel alloc] initWithFrame:CGRectZero];
-        [_textLabel setFont:[[RCKitConfig defaultConfig].font fontOfSecondLevel]];
+        [_textLabel setFont:[UIFont fontPFSCWithSize:15]];
+//        [_textLabel setFont:[[RCKitConfig defaultConfig].font fontOfSecondLevel]];
         _textLabel.numberOfLines = 0;
         [_textLabel setLineBreakMode:NSLineBreakByWordWrapping];
         if([RCKitUtility isRTL]){
@@ -324,5 +386,12 @@
         _destructTextImage.hidden = YES;
     }
     return _destructTextImage;
+}
+
+- (MessageQuestionOrderConfirm *)questionView {
+    if (!_questionView) {
+        _questionView = [[MessageQuestionOrderConfirm alloc] init];
+    }
+    return _questionView;
 }
 @end

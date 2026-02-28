@@ -23,6 +23,12 @@
  */
 @interface RCConversationCell : RCConversationBaseCell
 
+///在线图标1
+@property (nonatomic, strong) UIView *onlineView;
+
+///在线图标2 (新)
+@property (nonatomic, strong) UIView *onlinePointView;
+
 /*!
  会话Cell的点击监听器
  */
@@ -42,6 +48,9 @@
  会话的标题
  */
 @property (nonatomic, strong) UILabel *conversationTitle;
+
+///昵称后的图标
+@property (nonatomic, strong) UIImageView *subIcon;
 
 /*!
  会话标题右侧的标签view
